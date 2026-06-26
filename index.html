@@ -190,17 +190,28 @@
         transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
       }
 
-      .date-button:hover,
-      .date-button:focus-visible,
       .date-button.active {
         border-color: rgba(198, 88, 50, 0.44);
         background: #fff7ec;
         color: var(--camino);
-        outline: none;
       }
 
-      .date-button:hover {
-        transform: translateY(-1px);
+      .date-button:focus-visible {
+        outline: 2px solid var(--coast);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .date-button:hover {
+          border-color: rgba(198, 88, 50, 0.3);
+          background: rgba(255, 247, 236, 0.72);
+          color: var(--camino);
+          transform: translateY(-1px);
+        }
+      }
+
+      .date-button.active:focus-visible {
+        outline: none;
       }
 
       .day-date {
@@ -546,13 +557,20 @@
           max-height: calc(78px + var(--safe-bottom));
         }
 
-        .panel.is-collapsed .panel-toggle {
-          display: none;
-        }
-
         .panel.is-collapsed .date-rail {
           padding-bottom: 0;
           border-bottom: 0;
+        }
+
+        .panel.is-collapsed .panel-toggle {
+          top: auto;
+          bottom: 1px;
+          height: 16px;
+        }
+
+        .panel.is-collapsed .panel-toggle::before {
+          top: 7px;
+          background: rgba(27, 38, 36, 0.34);
         }
 
         .panel.is-collapsed .detail {
@@ -1325,7 +1343,10 @@
           button.className = `date-button ${item.id === selectedId ? "active" : ""}`;
           button.textContent = item.date;
           button.setAttribute("aria-label", `${item.date} ${item.title}`);
-          button.addEventListener("click", () => selectDay(item.id, true));
+          button.addEventListener("click", () => {
+            selectDay(item.id, true);
+            button.blur();
+          });
           list.appendChild(button);
         });
         list.querySelector(".date-button.active")?.scrollIntoView({ block: "nearest", inline: "center" });
