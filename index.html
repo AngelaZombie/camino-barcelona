@@ -28,95 +28,53 @@
         --barcelona: #8f5b25;
         --white: #fffdf8;
         --shadow: 0 22px 60px rgba(31, 42, 39, 0.14);
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html,
+      body {
+        height: 100%;
+      }
+
       body {
         margin: 0;
-        min-height: 100vh;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
         background: var(--paper);
         color: var(--ink);
         font-family: "Source Sans 3", "PingFang SC", "Microsoft YaHei", sans-serif;
       }
 
-      button {
+      button,
+      select {
         font: inherit;
       }
 
       .shell {
         display: grid;
-        min-height: 100vh;
-        grid-template-rows: auto 1fr;
-      }
-
-      header {
-        display: grid;
-        gap: 18px;
-        padding: 22px 18px 18px;
-        border-bottom: 1px solid var(--line);
-        background:
-          linear-gradient(90deg, rgba(15, 107, 122, 0.09), transparent 36%),
-          var(--paper);
-      }
-
-      .eyebrow {
-        margin: 0 0 8px;
-        color: var(--coast);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-
-      .summary {
-        display: grid;
-        gap: 10px;
-        max-width: 920px;
-        margin: 0;
-        color: var(--muted);
-        font-size: 1rem;
-        line-height: 1.55;
-      }
-
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .stat {
-        min-height: 72px;
-        padding: 13px 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.68);
-      }
-
-      .stat b {
-        display: block;
-        font-family: "Fraunces", Georgia, serif;
-        font-size: 1.35rem;
-        line-height: 1.05;
-      }
-
-      .stat span {
-        display: block;
-        margin-top: 4px;
-        color: var(--muted);
-        font-size: 0.86rem;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
       }
 
       main {
         display: grid;
+        height: 100vh;
+        height: 100dvh;
         min-height: 0;
       }
 
       .map-wrap {
         position: relative;
-        min-height: 560px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
       }
 
       #map {
@@ -127,17 +85,71 @@
       }
 
       .panel {
-        position: relative;
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: max(14px, var(--safe-bottom));
         z-index: 2;
         display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
         gap: 14px;
-        margin: 14px;
-        padding: 14px;
+        padding: 18px 14px 14px;
+        max-height: min(64dvh, calc(100dvh - 132px - var(--safe-top)));
+        border: 1px solid var(--line);
+        border-radius: 12px 12px 8px 8px;
+        background: rgba(255, 253, 248, 0.94);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        overflow: hidden;
+      }
+
+      .panel::before {
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        width: 44px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(27, 38, 36, 0.24);
+        content: "";
+        transform: translateX(-50%);
+      }
+
+      .route-control {
+        position: absolute;
+        top: max(14px, calc(var(--safe-top) + 10px));
+        left: 14px;
+        z-index: 3;
+        display: grid;
+        gap: 6px;
+        width: min(300px, calc(100vw - 28px));
+        padding: 9px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: rgba(255, 253, 248, 0.94);
         box-shadow: var(--shadow);
         backdrop-filter: blur(12px);
+      }
+
+      .route-control label {
+        color: var(--coast);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .route-control select {
+        min-height: 44px;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--ink);
+        cursor: pointer;
+        font-weight: 800;
+        padding: 0 12px;
+        font-size: 1rem;
       }
 
       .date-rail {
@@ -149,44 +161,8 @@
         overflow-y: hidden;
         padding: 2px 2px 10px;
         border-bottom: 1px solid var(--line);
+        scroll-snap-type: x proximity;
         scrollbar-width: thin;
-      }
-
-      .route-switch {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 8px;
-        margin-bottom: 2px;
-      }
-
-      .route-option {
-        display: grid;
-        gap: 3px;
-        min-height: 58px;
-        padding: 11px 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.72);
-        color: var(--ink);
-        text-align: left;
-        cursor: pointer;
-      }
-
-      .route-option b {
-        font-size: 0.98rem;
-        line-height: 1.1;
-      }
-
-      .route-option span {
-        color: var(--muted);
-        font-size: 0.86rem;
-        line-height: 1.25;
-      }
-
-      .route-option[aria-selected="true"] {
-        border-color: rgba(15, 107, 122, 0.44);
-        background: #eef8f7;
-        box-shadow: inset 0 0 0 1px rgba(15, 107, 122, 0.16);
       }
 
       .day-list {
@@ -205,6 +181,7 @@
         cursor: pointer;
         font-weight: 900;
         white-space: nowrap;
+        scroll-snap-align: start;
         transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
       }
 
@@ -252,6 +229,10 @@
       .detail {
         display: grid;
         gap: 14px;
+        min-height: 0;
+        overflow: auto;
+        padding-right: 4px;
+        -webkit-overflow-scrolling: touch;
       }
 
       .detail-figure {
@@ -263,7 +244,7 @@
       .detail-figure img {
         display: block;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 21 / 10;
         object-fit: cover;
         border: 1px solid var(--line);
         border-radius: 8px;
@@ -279,8 +260,8 @@
       .detail h2 {
         margin: 0;
         font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(1.75rem, 8vw, 3.1rem);
-        line-height: 1;
+        font-size: clamp(1.25rem, 5vw, 2.05rem);
+        line-height: 1.06;
       }
 
       .detail p {
@@ -304,6 +285,63 @@
         color: var(--ink);
         font-size: 0.88rem;
         font-weight: 700;
+      }
+
+      .trek-card {
+        display: grid;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(237, 230, 216, 0.42);
+      }
+
+      .trek-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(86px, 1fr));
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+
+      .trek-metric {
+        display: grid;
+        gap: 2px;
+        min-height: 58px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 253, 248, 0.78);
+      }
+
+      .trek-metric b {
+        color: var(--ink);
+        font-family: "Fraunces", Georgia, serif;
+        font-size: clamp(0.96rem, 4vw, 1.15rem);
+        line-height: 1;
+      }
+
+      .trek-metric span {
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .elevation {
+        display: grid;
+        gap: 6px;
+      }
+
+      .elevation svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .elevation-caption {
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.35;
       }
 
       .notes {
@@ -364,42 +402,57 @@
       }
 
       @media (min-width: 760px) {
-        header {
-          grid-template-columns: 1.15fr 0.85fr;
-          align-items: end;
-          padding: 34px 36px 26px;
+        .panel {
+          top: 22px;
+          right: 22px;
+          bottom: 22px;
+          left: auto;
+          width: min(430px, calc(100vw - 44px));
+          max-height: none;
+          padding: 14px;
+          border-radius: 8px;
         }
 
-        .stats {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+        .panel::before {
+          display: none;
         }
 
-        .route-switch {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        .route-control {
+          top: 22px;
+          left: 22px;
+          width: 310px;
+          padding: 10px;
         }
 
-        .map-wrap {
-          min-height: calc(100vh - 238px);
+        .detail-figure img {
+          aspect-ratio: 16 / 9;
+        }
+
+      }
+
+      @media (max-height: 720px) and (max-width: 759px) {
+        .route-control {
+          grid-template-columns: 1fr;
+          width: min(260px, calc(100vw - 28px));
+        }
+
+        .route-control label {
+          display: none;
         }
 
         .panel {
-          position: absolute;
-          top: 22px;
-          right: 22px;
-          width: min(430px, calc(100vw - 44px));
-          max-height: calc(100% - 44px);
-          overflow: hidden;
+          max-height: min(60dvh, calc(100dvh - 88px - var(--safe-top)));
         }
 
+        .detail-figure figcaption,
+        .elevation-caption {
+          display: none;
+        }
       }
 
       @media (min-width: 1180px) {
         main {
           min-height: 0;
-        }
-
-        .map-wrap {
-          min-height: calc(100vh - 220px);
         }
 
         .panel {
@@ -419,33 +472,16 @@
   </head>
   <body>
     <div class="shell">
-      <header>
-        <div>
-          <p class="eyebrow" id="routeEyebrow">Sep 25 - Oct 06 / Vigo Camino + Barcelona</p>
-        </div>
-        <div class="summary">
-          <div class="route-switch" role="tablist" aria-label="路线版本">
-            <button class="route-option" type="button" data-route="vigo" aria-selected="true">
-              <b>版本1：Vigo 海岸起步</b>
-              <span>海岛/海湾感更强，5天走到 Santiago</span>
-            </button>
-            <button class="route-option" type="button" data-route="ferrol" aria-selected="false">
-              <b>版本2：Ferrol 英国之路</b>
-              <span>少折腾，全程西班牙，前段有海湾</span>
-            </button>
-          </div>
-          <div class="stats" id="routeStats" aria-label="行程摘要">
-            <div class="stat"><b>12天</b><span>含抵达与离境</span></div>
-            <div class="stat"><b>5天</b><span>Camino 徒步</span></div>
-            <div class="stat"><b>约100km</b><span>Vigo 至 Santiago</span></div>
-            <div class="stat"><b>2晚+</b><span>Barcelona 精华</span></div>
-          </div>
-        </div>
-      </header>
-
       <main>
         <section class="map-wrap" aria-label="行程地图">
           <div id="map"></div>
+          <div class="route-control">
+            <label for="routeSelect">路线版本</label>
+            <select id="routeSelect" aria-label="切换路线版本">
+              <option value="vigo">版本1：Vigo 海岸起步</option>
+              <option value="ferrol">版本2：Ferrol 英国之路</option>
+            </select>
+          </div>
           <aside class="panel" aria-label="每日详情">
             <div class="date-rail" id="dayList" aria-label="每日日期"></div>
             <article class="detail" id="detail" aria-live="polite"></article>
@@ -519,6 +555,7 @@
           location: "Camino Day 1",
           category: "camino",
           km: "15-16km",
+          trek: { distance: "约15.6km", ascent: "约300m", range: "海拔 0-175m", profile: [20, 120, 175, 95, 15] },
           center: [42.2839, -8.6097],
           points: [[42.2406, -8.7207], [42.2839, -8.6097]],
           tags: ["正式起走", "Vigo 海湾", "盖章x2"],
@@ -536,6 +573,7 @@
           location: "Camino Day 2",
           category: "camino",
           km: "18-20km",
+          trek: { distance: "约19.6km", ascent: "约390m", range: "海拔 15-165m", profile: [15, 150, 45, 165, 25] },
           center: [42.431, -8.6444],
           points: [[42.2839, -8.6097], [42.431, -8.6444]],
           tags: ["小镇", "石板路", "补给容易"],
@@ -553,6 +591,7 @@
           location: "Camino Day 3",
           category: "camino",
           km: "21-23km",
+          trek: { distance: "约21.1km", ascent: "约210m", range: "海拔 15-120m", profile: [25, 80, 55, 120, 25] },
           center: [42.6047, -8.642],
           points: [[42.431, -8.6444], [42.6047, -8.642]],
           tags: ["乡间路", "温泉小镇", "中段日"],
@@ -570,6 +609,7 @@
           location: "Camino Day 4",
           category: "camino",
           km: "18-19km",
+          trek: { distance: "约18.6km", ascent: "约190m", range: "海拔 5-115m", profile: [25, 70, 45, 115, 5] },
           center: [42.738, -8.6606],
           points: [[42.6047, -8.642], [42.738, -8.6606]],
           tags: ["河谷", "Padron 辣椒", "较轻松"],
@@ -587,6 +627,7 @@
           location: "Camino Day 5",
           category: "camino",
           km: "约25km",
+          trek: { distance: "约24.4km", ascent: "约410m", range: "海拔 5-260m", profile: [5, 80, 145, 85, 260] },
           center: [42.8782, -8.5448],
           points: [[42.738, -8.6606], [42.8782, -8.5448]],
           tags: ["抵达", "Compostela", "大教堂"],
@@ -678,7 +719,7 @@
             ["约100km", "Vigo 至 Santiago"],
             ["2晚+", "Barcelona 精华"],
           ],
-          defaultSelected: "vigo",
+          defaultSelected: "d1",
           images: {
             arrival: {
               url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
@@ -741,7 +782,7 @@
             ["约113km", "Ferrol 至 Santiago"],
             ["2晚+", "Barcelona 精华"],
           ],
-          defaultSelected: "ferrol",
+          defaultSelected: "d1",
           images: {
             arrival: {
               url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
@@ -834,6 +875,7 @@
               location: "Camino Ingles Day 1",
               category: "camino",
               km: "约29km",
+              trek: { distance: "约27.7km", ascent: "约390m", range: "海拔 0-180m", profile: [5, 25, 180, 75, 15] },
               center: [43.4072, -8.1729],
               points: [[43.4896, -8.2193], [43.5014, -8.1567], [43.4072, -8.1729]],
               tags: ["海湾", "第一天较长", "盖章x2"],
@@ -851,6 +893,7 @@
               location: "Camino Ingles Day 2",
               category: "camino",
               km: "约20km",
+              trek: { distance: "约19.7km", ascent: "约520m", range: "海拔 15-220m", profile: [15, 220, 45, 170, 35] },
               center: [43.2804, -8.2147],
               points: [[43.4072, -8.1729], [43.2804, -8.2147]],
               tags: ["中世纪小城", "起伏路", "补给"],
@@ -868,6 +911,7 @@
               location: "Camino Ingles Day 3",
               category: "camino",
               km: "25-28km",
+              trek: { distance: "约24.1km", ascent: "约700m", range: "海拔 35-450m", profile: [35, 120, 260, 420, 450] },
               center: [43.0905, -8.4053],
               points: [[43.2804, -8.2147], [43.0905, -8.4053]],
               tags: ["最累一天", "乡村", "住宿提前订"],
@@ -885,6 +929,7 @@
               location: "Camino Ingles Day 4",
               category: "camino",
               km: "约24km",
+              trek: { distance: "约24.4km", ascent: "约215m", range: "海拔 220-450m", profile: [450, 390, 330, 280, 220] },
               center: [42.9671, -8.4436],
               points: [[43.0905, -8.4053], [42.9671, -8.4436]],
               tags: ["缓慢下降", "安静路段", "进入尾声"],
@@ -902,6 +947,7 @@
               location: "Camino Ingles Day 5",
               category: "camino",
               km: "16-17km",
+              trek: { distance: "约15.7km", ascent: "约255m", range: "海拔 220-300m", profile: [220, 300, 260, 230, 260] },
               center: [42.8782, -8.5448],
               points: [[42.9671, -8.4436], [42.8782, -8.5448]],
               tags: ["抵达", "Compostela", "轻松收尾"],
@@ -1023,7 +1069,7 @@
       const markerLayer = L.layerGroup().addTo(map);
       const markers = new Map();
       let activeRoute = "vigo";
-      let selectedId = "vigo";
+      let selectedId = "d1";
 
       function currentRoute() {
         return routes[activeRoute];
@@ -1034,14 +1080,7 @@
       }
 
       function renderRouteHeader() {
-        const route = currentRoute();
-        document.querySelector("#routeEyebrow").textContent = route.eyebrow;
-        document.querySelector("#routeStats").innerHTML = route.stats
-          .map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`)
-          .join("");
-        document.querySelectorAll(".route-option").forEach((button) => {
-          button.setAttribute("aria-selected", String(button.dataset.route === activeRoute));
-        });
+        document.querySelector("#routeSelect").value = activeRoute;
       }
 
       function routeColor(item) {
@@ -1097,6 +1136,54 @@
         });
       }
 
+      function renderElevation(trek) {
+        if (!trek?.profile?.length) return "";
+        const width = 320;
+        const height = 118;
+        const pad = 18;
+        const values = trek.profile;
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const span = Math.max(max - min, 1);
+        const points = values
+          .map((value, index) => {
+            const x = pad + (index / (values.length - 1)) * (width - pad * 2);
+            const y = height - pad - ((value - min) / span) * (height - pad * 2);
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(" ");
+        const area = `${pad},${height - pad} ${points} ${width - pad},${height - pad}`;
+        return `
+          <div class="elevation">
+            <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="简化海拔剖面图">
+              <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="rgba(27,38,36,.22)" stroke-width="1" />
+              <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="rgba(27,38,36,.16)" stroke-width="1" />
+              <polygon points="${area}" fill="rgba(198,88,50,.14)" />
+              <polyline points="${points}" fill="none" stroke="#c65832" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="${pad}" y="${height - 4}" fill="#66736f" font-size="10">起点</text>
+              <text x="${width - pad - 26}" y="${height - 4}" fill="#66736f" font-size="10">终点</text>
+              <text x="${pad}" y="${pad - 5}" fill="#66736f" font-size="10">${max}m</text>
+              <text x="${pad + 2}" y="${height - pad - 5}" fill="#66736f" font-size="10">${min}m</text>
+            </svg>
+            <span class="elevation-caption">简化海拔图，根据分段海拔点生成；用于判断强度，不替代 GPX 导航。</span>
+          </div>
+        `;
+      }
+
+      function renderTrekCard(trek) {
+        if (!trek) return "";
+        return `
+          <section class="trek-card" aria-label="徒步强度">
+            <div class="trek-grid">
+              <div class="trek-metric"><b>${trek.distance}</b><span>距离</span></div>
+              <div class="trek-metric"><b>${trek.ascent}</b><span>累计爬升</span></div>
+              <div class="trek-metric"><b>${trek.range}</b><span>海拔范围</span></div>
+            </div>
+            ${renderElevation(trek)}
+          </section>
+        `;
+      }
+
       function renderDetail() {
         const item = currentItems().find((entry) => entry.id === selectedId) || currentItems()[0];
         const image = currentRoute().images?.[item.id];
@@ -1114,6 +1201,7 @@
             ${item.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
           </div>
           <h2>${item.date} ${item.title}</h2>
+          ${renderTrekCard(item.trek)}
           <p>${item.text}</p>
           <ul class="notes">
             ${item.notes.map((note) => `<li>${note}</li>`).join("")}
@@ -1151,8 +1239,8 @@
         fitCurrentRoute();
       }
 
-      document.querySelectorAll(".route-option").forEach((button) => {
-        button.addEventListener("click", () => switchRoute(button.dataset.route));
+      document.querySelector("#routeSelect").addEventListener("change", (event) => {
+        switchRoute(event.target.value);
       });
 
       renderRouteHeader();
