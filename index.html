@@ -71,15 +71,6 @@
         text-transform: uppercase;
       }
 
-      h1 {
-        max-width: 980px;
-        margin: 0;
-        font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(2.2rem, 8vw, 5.7rem);
-        line-height: 0.95;
-        letter-spacing: 0;
-      }
-
       .summary {
         display: grid;
         gap: 10px;
@@ -149,65 +140,84 @@
         backdrop-filter: blur(12px);
       }
 
-      .tabs {
+      .date-rail {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-        padding: 4px;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(68px, 1fr);
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 2px 10px;
+        border-bottom: 1px solid var(--line);
+        scrollbar-width: thin;
+      }
+
+      .route-switch {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+
+      .route-option {
+        display: grid;
+        gap: 3px;
+        min-height: 58px;
+        padding: 11px 12px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: var(--paper-2);
-      }
-
-      .tab {
-        min-height: 44px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--muted);
+        background: rgba(255, 253, 248, 0.72);
+        color: var(--ink);
+        text-align: left;
         cursor: pointer;
-        font-weight: 700;
       }
 
-      .tab[aria-selected="true"] {
-        background: var(--ink);
-        color: var(--white);
+      .route-option b {
+        font-size: 0.98rem;
+        line-height: 1.1;
+      }
+
+      .route-option span {
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.25;
+      }
+
+      .route-option[aria-selected="true"] {
+        border-color: rgba(15, 107, 122, 0.44);
+        background: #eef8f7;
+        box-shadow: inset 0 0 0 1px rgba(15, 107, 122, 0.16);
       }
 
       .day-list {
         display: grid;
         gap: 8px;
-        max-height: 38vh;
-        overflow: auto;
         padding-right: 2px;
       }
 
-      .day-button {
-        display: grid;
-        grid-template-columns: 58px 1fr auto;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        min-height: 58px;
-        padding: 9px;
+      .date-button {
+        min-height: 48px;
+        padding: 8px 10px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: transparent;
-        color: var(--ink);
-        text-align: left;
+        background: rgba(255, 253, 248, 0.78);
+        color: var(--muted);
         cursor: pointer;
-        transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+        font-weight: 900;
+        white-space: nowrap;
+        transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
       }
 
-      .day-button:hover,
-      .day-button:focus-visible,
-      .day-button.active {
+      .date-button:hover,
+      .date-button:focus-visible,
+      .date-button.active {
         border-color: rgba(198, 88, 50, 0.44);
         background: #fff7ec;
+        color: var(--camino);
         outline: none;
       }
 
-      .day-button:hover {
+      .date-button:hover {
         transform: translateY(-1px);
       }
 
@@ -242,8 +252,28 @@
       .detail {
         display: grid;
         gap: 14px;
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
+      }
+
+      .detail-figure {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+      }
+
+      .detail-figure img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper-2);
+      }
+
+      .detail-figure figcaption {
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
       }
 
       .detail h2 {
@@ -308,15 +338,15 @@
 
       .map-marker {
         display: grid;
-        width: 32px;
-        height: 32px;
+        width: 46px;
+        height: 30px;
         place-items: center;
         border: 2px solid var(--white);
-        border-radius: 50%;
+        border-radius: 999px;
         background: var(--camino);
         box-shadow: 0 8px 24px rgba(31, 42, 39, 0.24);
         color: var(--white);
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 900;
       }
 
@@ -344,6 +374,10 @@
           grid-template-columns: repeat(4, minmax(0, 1fr));
         }
 
+        .route-switch {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
         .map-wrap {
           min-height: calc(100vh - 238px);
         }
@@ -357,9 +391,6 @@
           overflow: hidden;
         }
 
-        .day-list {
-          max-height: 35vh;
-        }
       }
 
       @media (min-width: 1180px) {
@@ -390,15 +421,20 @@
     <div class="shell">
       <header>
         <div>
-          <p class="eyebrow">Sep 25 - Oct 06 / Vigo Camino + Barcelona</p>
-          <h1>海岸起步，走进圣地亚哥。</h1>
+          <p class="eyebrow" id="routeEyebrow">Sep 25 - Oct 06 / Vigo Camino + Barcelona</p>
         </div>
         <div class="summary">
-          <p>
-            砍掉 Porto 后的紧凑路线：先在 Vigo 看海和休整，再用 5 天从 Vigo 走到
-            Santiago de Compostela，最后飞往 Barcelona 离境。
-          </p>
-          <div class="stats" aria-label="行程摘要">
+          <div class="route-switch" role="tablist" aria-label="路线版本">
+            <button class="route-option" type="button" data-route="vigo" aria-selected="true">
+              <b>版本1：Vigo 海岸起步</b>
+              <span>海岛/海湾感更强，5天走到 Santiago</span>
+            </button>
+            <button class="route-option" type="button" data-route="ferrol" aria-selected="false">
+              <b>版本2：Ferrol 英国之路</b>
+              <span>少折腾，全程西班牙，前段有海湾</span>
+            </button>
+          </div>
+          <div class="stats" id="routeStats" aria-label="行程摘要">
             <div class="stat"><b>12天</b><span>含抵达与离境</span></div>
             <div class="stat"><b>5天</b><span>Camino 徒步</span></div>
             <div class="stat"><b>约100km</b><span>Vigo 至 Santiago</span></div>
@@ -411,12 +447,7 @@
         <section class="map-wrap" aria-label="行程地图">
           <div id="map"></div>
           <aside class="panel" aria-label="每日详情">
-            <div class="tabs" role="tablist" aria-label="行程阶段">
-              <button class="tab" type="button" data-filter="all" aria-selected="true">全部</button>
-              <button class="tab" type="button" data-filter="camino" aria-selected="false">朝圣</button>
-              <button class="tab" type="button" data-filter="city" aria-selected="false">城市</button>
-            </div>
-            <div class="day-list" id="dayList" aria-label="每日行程列表"></div>
+            <div class="date-rail" id="dayList" aria-label="每日日期"></div>
             <article class="detail" id="detail" aria-live="polite"></article>
           </aside>
         </section>
@@ -636,6 +667,340 @@
         },
       ];
 
+      const routes = {
+        vigo: {
+          eyebrow: "Sep 25 - Oct 06 / Vigo Camino + Barcelona",
+          summary:
+            "砍掉 Porto 后的紧凑路线：先在 Vigo 看海和休整，再用 5 天从 Vigo 走到 Santiago de Compostela，最后飞往 Barcelona 离境。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["5天", "Camino 徒步"],
+            ["约100km", "Vigo 至 Santiago"],
+            ["2晚+", "Barcelona 精华"],
+          ],
+          defaultSelected: "vigo",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Santiago de Compostela 大教堂，作为整段朝圣终点的视觉锚点。图片：Wikimedia Commons",
+            },
+            vigo: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Seagull_in_Cies_Islands%2C_Vigo.jpg/960px-Seagull_in_Cies_Islands%2C_Vigo.jpg",
+              caption: "Vigo 外海的 Cies Islands，代表这版路线的海岸感。图片：Wikimedia Commons",
+            },
+            cies: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Seagull_in_Cies_Islands%2C_Vigo.jpg/960px-Seagull_in_Cies_Islands%2C_Vigo.jpg",
+              caption: "Cies Islands 是 Vigo 最有代表性的海岛景观。图片：Wikimedia Commons",
+            },
+            d1: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg/960px-Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg",
+              caption: "进入 Pontevedra 方向后，路线逐渐从海湾转入加利西亚城镇。图片：Wikimedia Commons",
+            },
+            d2: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/R%C3%BAa_Alta_-_Pontevedra_capital.jpg/960px-R%C3%BAa_Alta_-_Pontevedra_capital.jpg",
+              caption: "Pontevedra 老城街巷，适合第二天抵达后慢走。图片：Wikimedia Commons",
+            },
+            d3: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Dolores_Mosquera._Caldas_de_Reis._Galiza._eue.jpg/960px-Dolores_Mosquera._Caldas_de_Reis._Galiza._eue.jpg",
+              caption: "Caldas de Reis 一带的加利西亚小镇氛围。图片：Wikimedia Commons",
+            },
+            d4: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Padron%2C_Galicia%2C_Spain.JPG/960px-Padron%2C_Galicia%2C_Spain.JPG",
+              caption: "Padron 是进入 Santiago 前的重要停靠点。图片：Wikimedia Commons",
+            },
+            d5: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "抵达 Santiago de Compostela，领取 Compostela 的终点。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Santiago 老城与大教堂，适合转场前留半天。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Sagrada Familia 是 Barcelona 高迪日的核心预约景点。图片：Wikimedia Commons",
+            },
+            "barcelona-2": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 第二天可在高迪建筑、老城和海边之间取舍。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日只保留低风险补漏。图片：Wikimedia Commons",
+            },
+          },
+          items: itinerary,
+        },
+        ferrol: {
+          eyebrow: "Sep 25 - Oct 06 / Camino Ingles + Barcelona",
+          summary:
+            "少折腾版本：全程放在西班牙境内，从 Ferrol 走英国之路到 Santiago，前段有海湾和港口风景，再飞 Barcelona 离境。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["5天", "Camino Ingles"],
+            ["约113km", "Ferrol 至 Santiago"],
+            ["2晚+", "Barcelona 精华"],
+          ],
+          defaultSelected: "ferrol",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "少折腾版本的主线目标：从 Ferrol 走到 Santiago。图片：Wikimedia Commons",
+            },
+            ferrol: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Pontedeume-044.jpg/960px-Pontedeume-044.jpg",
+              caption: "Ferrol 起走后会进入海湾、小镇和桥梁景观。图片：Wikimedia Commons",
+            },
+            d1: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/R%C3%ADa_de_Pontedeume%2C_Galicia_%28Spain%29.jpg/960px-R%C3%ADa_de_Pontedeume%2C_Galicia_%28Spain%29.jpg",
+              caption: "Pontedeume 海湾是英国之路前段最鲜明的景色之一。图片：Wikimedia Commons",
+            },
+            d2: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Betanzos%2C_Galiza.jpg/960px-Betanzos%2C_Galiza.jpg",
+              caption: "Betanzos 老城是第二天适合停留的中世纪小城。图片：Wikimedia Commons",
+            },
+            d3: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Praza_de_Galicia.001_-_Betanzos.jpg/960px-Praza_de_Galicia.001_-_Betanzos.jpg",
+              caption: "离开 Betanzos 后进入更安静的乡村段，补给和住宿要提前规划。图片：Wikimedia Commons",
+            },
+            d4: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Betanzos%2C_Galiza.jpg/960px-Betanzos%2C_Galiza.jpg",
+              caption: "Bruma 到 Sigueiro 是英国之路后段的安静过渡。图片：Wikimedia Commons",
+            },
+            d5: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Sigüeiro 到 Santiago 是轻松收尾的一天。图片：Wikimedia Commons",
+            },
+            "santiago-rest": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/2010-Catedral_de_Santiago_de_Compostela-Galicia_%28Spain%29_3.jpg/960px-2010-Catedral_de_Santiago_de_Compostela-Galicia_%28Spain%29_3.jpg",
+              caption: "Santiago 缓冲日留给大教堂、老城和恢复体力。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "从 Santiago 飞 Barcelona，减少陆路长途消耗。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Sagrada Familia 是 Barcelona 高迪日的核心预约景点。图片：Wikimedia Commons",
+            },
+            "barcelona-2": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 第二天可在高迪建筑、老城和海边之间取舍。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日只保留低风险补漏。图片：Wikimedia Commons",
+            },
+          },
+          items: [
+            {
+              id: "arrival",
+              date: "9/25",
+              title: "抵达西班牙",
+              location: "Madrid / Barcelona / A Coruna",
+              category: "city",
+              km: "交通日",
+              center: [40.4168, -3.7038],
+              points: [[40.4168, -3.7038], [43.3623, -8.4115]],
+              tags: ["抵达", "少换乘", "不硬排景点"],
+              text:
+                "这天只做抵达和转场。若国际航班到得晚，就住 Madrid 或 Barcelona；若衔接顺利，可以直接飞到 A Coruna。",
+              notes: [
+                "核心目标是把跨城压力放低，不把第一天当游玩日。",
+                "A Coruna 到 Ferrol 比从 Vigo 起走更顺，不需要跨境。",
+              ],
+            },
+            {
+              id: "ferrol",
+              date: "9/26",
+              title: "到 Ferrol 准备起走",
+              location: "Ferrol",
+              category: "coast",
+              km: "轻松",
+              center: [43.4896, -8.2193],
+              points: [[43.3623, -8.4115], [43.4896, -8.2193]],
+              tags: ["港口", "朝圣护照", "补给"],
+              text:
+                "从 A Coruna 或 Santiago 转到 Ferrol，下午轻松逛港口，准备 Credencial、补给和第二天早起。",
+              notes: [
+                "Ferrol 是 Camino Ingles 稳妥的 100km+ 起点。",
+                "晚上不要排太满，第一天徒步距离偏长。",
+              ],
+            },
+            {
+              id: "d1",
+              date: "9/27",
+              title: "Ferrol → Pontedeume",
+              location: "Camino Ingles Day 1",
+              category: "camino",
+              km: "约29km",
+              center: [43.4072, -8.1729],
+              points: [[43.4896, -8.2193], [43.5014, -8.1567], [43.4072, -8.1729]],
+              tags: ["海湾", "第一天较长", "盖章x2"],
+              text:
+                "英国之路第一天风景好，但距离偏长，会经过海湾、港口和小镇。适合早出发、慢节奏走。",
+              notes: [
+                "如果担心体力，可以把这天拆成 Ferrol → Neda → Pontedeume，改成6天徒步。",
+                "从今天起每天至少盖两枚章更稳。",
+              ],
+            },
+            {
+              id: "d2",
+              date: "9/28",
+              title: "Pontedeume → Betanzos",
+              location: "Camino Ingles Day 2",
+              category: "camino",
+              km: "约20km",
+              center: [43.2804, -8.2147],
+              points: [[43.4072, -8.1729], [43.2804, -8.2147]],
+              tags: ["中世纪小城", "起伏路", "补给"],
+              text:
+                "从 Pontedeume 走向 Betanzos，路程适中，但有起伏。Betanzos 老城比停靠点本身更有味道。",
+              notes: [
+                "Pontedeume 出城后有上坡，早上别冲太快。",
+                "Betanzos 适合住在老城附近，晚餐选择更方便。",
+              ],
+            },
+            {
+              id: "d3",
+              date: "9/29",
+              title: "Betanzos → Hospital de Bruma",
+              location: "Camino Ingles Day 3",
+              category: "camino",
+              km: "25-28km",
+              center: [43.0905, -8.4053],
+              points: [[43.2804, -8.2147], [43.0905, -8.4053]],
+              tags: ["最累一天", "乡村", "住宿提前订"],
+              text:
+                "这是英国之路中比较硬的一天，距离长、补给点少一些。建议提前订住宿并带足水和路餐。",
+              notes: [
+                "这天不适合临时找住宿，Bruma 附近选择有限。",
+                "如果只想舒服，6天版本会更合理。",
+              ],
+            },
+            {
+              id: "d4",
+              date: "9/30",
+              title: "Bruma → Sigüeiro",
+              location: "Camino Ingles Day 4",
+              category: "camino",
+              km: "约24km",
+              center: [42.9671, -8.4436],
+              points: [[43.0905, -8.4053], [42.9671, -8.4436]],
+              tags: ["缓慢下降", "安静路段", "进入尾声"],
+              text:
+                "从 Bruma 继续往南，路线更安静，逐渐接近 Santiago 外围。保持节奏，别为了赶路牺牲膝盖。",
+              notes: [
+                "Sigüeiro 是进 Santiago 前最后一晚，住宿建议提前锁定。",
+                "这天适合把抵达 Santiago 的证书材料检查一遍。",
+              ],
+            },
+            {
+              id: "d5",
+              date: "10/01",
+              title: "Sigüeiro → Santiago",
+              location: "Camino Ingles Day 5",
+              category: "camino",
+              km: "16-17km",
+              center: [42.8782, -8.5448],
+              points: [[42.9671, -8.4436], [42.8782, -8.5448]],
+              tags: ["抵达", "Compostela", "轻松收尾"],
+              text:
+                "最后一天距离短，比较舒服。抵达 Santiago 后去 Pilgrim's Reception Office 领取 Compostela。",
+              notes: [
+                "Ferrol 起走超过100km，路线比 A Coruna 起走更稳妥。",
+                "如果抵达较晚，也可以 10/02 上午再领证。",
+              ],
+            },
+            {
+              id: "santiago-rest",
+              date: "10/02",
+              title: "Santiago 缓冲日",
+              location: "Santiago de Compostela",
+              category: "city",
+              km: "休整",
+              center: [42.8782, -8.5448],
+              points: [[42.8782, -8.5448]],
+              tags: ["大教堂", "老城", "恢复"],
+              text:
+                "这天专门留给 Santiago 老城、大教堂和身体恢复。也能处理领证、洗衣、补觉这些现实小事。",
+              notes: [
+                "这是少折腾版本的关键缓冲。",
+                "晚上可以吃一顿正式晚餐，庆祝完成徒步。",
+              ],
+            },
+            {
+              id: "santiago",
+              date: "10/03",
+              title: "Santiago → Barcelona",
+              location: "Santiago / Barcelona",
+              category: "city",
+              km: "飞行",
+              center: [41.3874, 2.1686],
+              points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+              tags: ["转场", "直飞优先", "少折腾"],
+              text:
+                "从 Santiago 飞往 Barcelona，避免长时间陆路转车。抵达后只安排晚餐和轻松散步。",
+              notes: [
+                "优先选白天或傍晚直飞，别压到太晚。",
+                "Barcelona 住宿选交通方便区域，减少最后几天移动成本。",
+              ],
+            },
+            {
+              id: "barcelona-1",
+              date: "10/04",
+              title: "Barcelona 高迪日",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4036, 2.1744],
+              points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+              tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+              text:
+                "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+              notes: [
+                "提前订时段票，减少现场排队。",
+                "徒步后城市游别排太散，少换乘更舒服。",
+              ],
+            },
+            {
+              id: "barcelona-2",
+              date: "10/05",
+              title: "Park Guell + Gothic/Born",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4145, 2.1527],
+              points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+              tags: ["桂尔公园", "哥特区", "海边"],
+              text:
+                "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+              notes: [
+                "如果更想自然风景，可把这天改成 Montserrat。",
+                "10/06 离境前不要把退税和购物留到最后一刻。",
+              ],
+            },
+            {
+              id: "departure",
+              date: "10/06",
+              title: "Barcelona 离境",
+              location: "Barcelona Airport",
+              category: "city",
+              km: "返程",
+              center: [41.2974, 2.0833],
+              points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+              tags: ["离境", "机场预留", "缓冲"],
+              text:
+                "按返程航班时间预留机场交通和退税时间。若是晚班机，上午只做低风险补漏。",
+              notes: [
+                "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
+                "少折腾版本的最后一天不再安排跨城活动。",
+              ],
+            },
+          ],
+        },
+      };
+
       const categoryClass = {
         camino: "camino",
         coast: "coast",
@@ -657,8 +1022,27 @@
       const routeLayer = L.layerGroup().addTo(map);
       const markerLayer = L.layerGroup().addTo(map);
       const markers = new Map();
+      let activeRoute = "vigo";
       let selectedId = "vigo";
-      let activeFilter = "all";
+
+      function currentRoute() {
+        return routes[activeRoute];
+      }
+
+      function currentItems() {
+        return currentRoute().items;
+      }
+
+      function renderRouteHeader() {
+        const route = currentRoute();
+        document.querySelector("#routeEyebrow").textContent = route.eyebrow;
+        document.querySelector("#routeStats").innerHTML = route.stats
+          .map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`)
+          .join("");
+        document.querySelectorAll(".route-option").forEach((button) => {
+          button.setAttribute("aria-selected", String(button.dataset.route === activeRoute));
+        });
+      }
 
       function routeColor(item) {
         if (item.category === "camino") return getComputedStyle(document.documentElement).getPropertyValue("--camino").trim();
@@ -667,12 +1051,12 @@
       }
 
       function markerIcon(item, index) {
-        const label = item.category === "camino" ? index - 2 : item.date.split("/")[1];
+        const label = item.date;
         return L.divIcon({
           className: "",
           html: `<span class="map-marker ${categoryClass[item.category]} ${item.id === selectedId ? "selected" : ""}">${label}</span>`,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
+          iconSize: [46, 30],
+          iconAnchor: [23, 15],
         });
       }
 
@@ -681,7 +1065,7 @@
         markerLayer.clearLayers();
         markers.clear();
 
-        itinerary.forEach((item, index) => {
+        currentItems().forEach((item, index) => {
           if (item.points.length > 1) {
             L.polyline(item.points, {
               color: routeColor(item),
@@ -698,37 +1082,34 @@
         });
       }
 
-      function filteredItems() {
-        if (activeFilter === "all") return itinerary;
-        if (activeFilter === "city") return itinerary.filter((item) => item.category === "city" || item.category === "coast");
-        return itinerary.filter((item) => item.category === activeFilter);
-      }
-
       function renderList() {
         const list = document.querySelector("#dayList");
         list.innerHTML = "";
 
-        filteredItems().forEach((item) => {
+        currentItems().forEach((item) => {
           const button = document.createElement("button");
           button.type = "button";
-          button.className = `day-button ${item.id === selectedId ? "active" : ""}`;
-          button.innerHTML = `
-            <span class="day-date">${item.date}</span>
-            <span>
-              <span class="day-title">${item.title}</span>
-              <span class="day-meta">${item.location}</span>
-            </span>
-            <span class="day-km">${item.km}</span>
-          `;
+          button.className = `date-button ${item.id === selectedId ? "active" : ""}`;
+          button.textContent = item.date;
+          button.setAttribute("aria-label", `${item.date} ${item.title}`);
           button.addEventListener("click", () => selectDay(item.id, true));
           list.appendChild(button);
         });
       }
 
       function renderDetail() {
-        const item = itinerary.find((entry) => entry.id === selectedId) || itinerary[0];
+        const item = currentItems().find((entry) => entry.id === selectedId) || currentItems()[0];
+        const image = currentRoute().images?.[item.id];
         const detail = document.querySelector("#detail");
         detail.innerHTML = `
+          ${
+            image
+              ? `<figure class="detail-figure">
+                  <img src="${image.url}" alt="${item.title}">
+                  <figcaption>${image.caption}</figcaption>
+                </figure>`
+              : ""
+          }
           <div class="chips">
             ${item.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
           </div>
@@ -747,27 +1128,38 @@
 
       function selectDay(id, moveMap = false) {
         selectedId = id;
-        const item = itinerary.find((entry) => entry.id === selectedId);
+        const item = currentItems().find((entry) => entry.id === selectedId);
         renderList();
         renderDetail();
         renderMap();
         if (moveMap && item) fitRoute(item);
       }
 
-      document.querySelectorAll(".tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          activeFilter = tab.dataset.filter;
-          document.querySelectorAll(".tab").forEach((button) => {
-            button.setAttribute("aria-selected", String(button === tab));
-          });
-          renderList();
-        });
+      function fitCurrentRoute() {
+        const focusItems = currentItems().filter((item) => item.category === "camino" || item.category === "coast");
+        const points = (focusItems.length ? focusItems : currentItems()).flatMap((item) => item.points);
+        map.fitBounds(L.latLngBounds(points).pad(0.24));
+      }
+
+      function switchRoute(routeKey) {
+        activeRoute = routeKey;
+        selectedId = currentRoute().defaultSelected;
+        renderRouteHeader();
+        renderMap();
+        renderList();
+        renderDetail();
+        fitCurrentRoute();
+      }
+
+      document.querySelectorAll(".route-option").forEach((button) => {
+        button.addEventListener("click", () => switchRoute(button.dataset.route));
       });
 
+      renderRouteHeader();
       renderMap();
       renderList();
       renderDetail();
-      map.fitBounds(L.latLngBounds(itinerary.flatMap((item) => item.points)).pad(0.18));
+      fitCurrentRoute();
     </script>
   </body>
 </html>
