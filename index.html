@@ -103,7 +103,21 @@
         overflow: hidden;
       }
 
-      .panel::before {
+      .panel-toggle {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: 88px;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        transform: translateX(-50%);
+      }
+
+      .panel-toggle::before {
         position: absolute;
         top: 7px;
         left: 50%;
@@ -115,28 +129,17 @@
         transform: translateX(-50%);
       }
 
+      .panel-toggle:focus-visible::before {
+        outline: 2px solid var(--coast);
+        outline-offset: 4px;
+      }
+
       .route-control {
         position: absolute;
         top: max(14px, calc(var(--safe-top) + 10px));
         left: 14px;
         z-index: 3;
-        display: grid;
-        gap: 6px;
-        width: min(300px, calc(100vw - 28px));
-        padding: 9px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.94);
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(12px);
-      }
-
-      .route-control label {
-        color: var(--coast);
-        font-size: 0.72rem;
-        font-weight: 900;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        width: min(268px, calc(100vw - 28px));
       }
 
       .route-control select {
@@ -144,12 +147,14 @@
         width: 100%;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: var(--white);
+        background: rgba(255, 253, 248, 0.96);
+        box-shadow: var(--shadow);
         color: var(--ink);
         cursor: pointer;
         font-weight: 800;
         padding: 0 12px;
         font-size: 1rem;
+        backdrop-filter: blur(12px);
       }
 
       .date-rail {
@@ -264,26 +269,6 @@
         line-height: 1.42;
       }
 
-      .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .chip {
-        display: inline-flex;
-        align-items: center;
-        width: fit-content;
-        min-height: 28px;
-        padding: 5px 9px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: rgba(237, 230, 216, 0.5);
-        color: var(--ink);
-        font-size: 0.82rem;
-        font-weight: 700;
-      }
-
       .trek-card {
         display: grid;
         gap: 8px;
@@ -293,34 +278,129 @@
         background: rgba(237, 230, 216, 0.42);
       }
 
-      .trek-grid {
+      .stamp-card {
         display: grid;
-        grid-template-columns: repeat(3, minmax(86px, 1fr));
         gap: 8px;
-        overflow-x: auto;
-        scrollbar-width: thin;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .stamp-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .stamp-head b {
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+
+      .stamp-head span {
+        color: var(--coast);
+        font-size: 0.82rem;
+        font-weight: 900;
+      }
+
+      .stamp-intro {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+        line-height: 1.42;
+      }
+
+      .stamp-list {
+        display: grid;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .stamp-button {
+        display: grid;
+        width: 100%;
+        min-height: 42px;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: start;
+        padding: 7px 0;
+        border: 0;
+        border-bottom: 1px solid rgba(24, 40, 36, 0.12);
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.32;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .stamp-list li:last-child .stamp-button {
+        border-bottom: 0;
+      }
+
+      .stamp-button:hover span,
+      .stamp-button:focus-visible span {
+        color: var(--coast);
+      }
+
+      .stamp-button:focus-visible {
+        outline: 2px solid var(--coast);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+
+      .stamp-button em {
+        display: inline-grid;
+        width: 22px;
+        height: 22px;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--coast);
+        color: var(--white);
+        font-style: normal;
+        font-size: 0.72rem;
+        font-weight: 900;
+      }
+
+      .stamp-button span {
+        color: var(--ink);
+        font-weight: 800;
+      }
+
+      .stamp-button small {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .trek-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.35;
       }
 
       .trek-metric {
-        display: grid;
-        gap: 2px;
-        min-height: 50px;
-        padding: 8px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.78);
+        display: inline;
       }
 
       .trek-metric b {
         color: var(--ink);
-        font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(0.96rem, 4vw, 1.15rem);
-        line-height: 1;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: 900;
       }
 
       .trek-metric span {
         color: var(--muted);
-        font-size: 0.78rem;
+        font-size: inherit;
         font-weight: 700;
       }
 
@@ -334,12 +414,6 @@
         width: 100%;
         max-height: 118px;
         height: auto;
-      }
-
-      .elevation-caption {
-        color: var(--muted);
-        font-size: 0.78rem;
-        line-height: 1.3;
       }
 
       .notes {
@@ -400,6 +474,26 @@
         box-shadow: 0 0 0 8px rgba(198, 88, 50, 0.16), 0 14px 26px rgba(31, 42, 39, 0.28);
       }
 
+      .stamp-map-marker {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border: 1.5px solid var(--white);
+        border-radius: 6px 6px 8px 8px;
+        background: #1f6f65;
+        box-shadow: 0 6px 14px rgba(31, 42, 39, 0.2);
+        color: var(--white);
+        font-size: 0.72rem;
+        font-weight: 900;
+      }
+
+      .stamp-map-marker::before {
+        display: block;
+        line-height: 1;
+        content: "印";
+      }
+
       @media (min-width: 760px) {
         .panel {
           top: 22px;
@@ -412,7 +506,7 @@
           border-radius: 8px;
         }
 
-        .panel::before {
+        .panel-toggle {
           display: none;
         }
 
@@ -431,19 +525,37 @@
 
       @media (max-height: 720px) and (max-width: 759px) {
         .route-control {
-          grid-template-columns: 1fr;
           width: min(260px, calc(100vw - 28px));
-        }
-
-        .route-control label {
-          display: none;
         }
 
         .panel {
           max-height: min(60dvh, calc(100dvh - 88px - var(--safe-top)));
         }
 
-        .elevation-caption {
+      }
+
+      @media (max-width: 759px) {
+        .panel {
+          transition: max-height 220ms ease, padding 220ms ease, gap 220ms ease;
+        }
+
+        .panel.is-collapsed {
+          grid-template-rows: auto;
+          gap: 0;
+          padding: 18px 10px 10px;
+          max-height: calc(78px + var(--safe-bottom));
+        }
+
+        .panel.is-collapsed .panel-toggle {
+          display: none;
+        }
+
+        .panel.is-collapsed .date-rail {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
+
+        .panel.is-collapsed .detail {
           display: none;
         }
       }
@@ -474,13 +586,13 @@
         <section class="map-wrap" aria-label="行程地图">
           <div id="map"></div>
           <div class="route-control">
-            <label for="routeSelect">路线版本</label>
             <select id="routeSelect" aria-label="切换路线版本">
               <option value="vigo">版本1：Vigo 海岸起步</option>
               <option value="ferrol">版本2：Ferrol 英国之路</option>
             </select>
           </div>
           <aside class="panel" aria-label="每日详情">
+            <button class="panel-toggle" type="button" aria-label="收起详情面板" aria-expanded="true"></button>
             <div class="date-rail" id="dayList" aria-label="每日日期"></div>
             <article class="detail" id="detail" aria-live="polite"></article>
           </aside>
@@ -554,6 +666,10 @@
           category: "camino",
           km: "15-16km",
           trek: { distance: "约15.6km", ascent: "约300m", range: "海拔 0-175m", profile: [20, 120, 175, 95, 15] },
+          stamps: [
+            { name: "Vigo 老城/Concatedral de Santa Maria", coord: [42.239, -8.725] },
+            { name: "Redondela 市区/旅舍或咖啡馆", coord: [42.2839, -8.6097] },
+          ],
           center: [42.2839, -8.6097],
           points: [[42.2406, -8.7207], [42.2839, -8.6097]],
           tags: ["正式起走", "Vigo 海湾", "盖章x2"],
@@ -572,6 +688,11 @@
           category: "camino",
           km: "18-20km",
           trek: { distance: "约19.6km", ascent: "约390m", range: "海拔 15-165m", profile: [15, 150, 45, 165, 25] },
+          stamps: [
+            { name: "Redondela 出发地", coord: [42.2839, -8.6097] },
+            { name: "Arcade / Pontesampaio 一带", coord: [42.339, -8.607] },
+            { name: "Pontevedra 老城/旅舍", coord: [42.431, -8.6444] },
+          ],
           center: [42.431, -8.6444],
           points: [[42.2839, -8.6097], [42.431, -8.6444]],
           tags: ["小镇", "石板路", "补给容易"],
@@ -590,6 +711,11 @@
           category: "camino",
           km: "21-23km",
           trek: { distance: "约21.1km", ascent: "约210m", range: "海拔 15-120m", profile: [25, 80, 55, 120, 25] },
+          stamps: [
+            { name: "Pontevedra 出发地", coord: [42.431, -8.6444] },
+            { name: "San Amaro / Barro 途中补给点", coord: [42.536, -8.65] },
+            { name: "Caldas de Reis 住宿点", coord: [42.6047, -8.642] },
+          ],
           center: [42.6047, -8.642],
           points: [[42.431, -8.6444], [42.6047, -8.642]],
           tags: ["乡间路", "温泉小镇", "中段日"],
@@ -608,6 +734,11 @@
           category: "camino",
           km: "18-19km",
           trek: { distance: "约18.6km", ascent: "约190m", range: "海拔 5-115m", profile: [25, 70, 45, 115, 5] },
+          stamps: [
+            { name: "Caldas de Reis 出发地", coord: [42.6047, -8.642] },
+            { name: "Valga / San Miguel de Valga", coord: [42.697, -8.648] },
+            { name: "Padron 市区/旅舍", coord: [42.738, -8.6606] },
+          ],
           center: [42.738, -8.6606],
           points: [[42.6047, -8.642], [42.738, -8.6606]],
           tags: ["河谷", "Padron 辣椒", "较轻松"],
@@ -626,6 +757,11 @@
           category: "camino",
           km: "约25km",
           trek: { distance: "约24.4km", ascent: "约410m", range: "海拔 5-260m", profile: [5, 80, 145, 85, 260] },
+          stamps: [
+            { name: "Padron 出发地", coord: [42.738, -8.6606] },
+            { name: "A Escravitude / Santuario", coord: [42.785, -8.653] },
+            { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+          ],
           center: [42.8782, -8.5448],
           points: [[42.738, -8.6606], [42.8782, -8.5448]],
           tags: ["抵达", "Compostela", "大教堂"],
@@ -874,6 +1010,11 @@
               category: "camino",
               km: "约29km",
               trek: { distance: "约27.7km", ascent: "约390m", range: "海拔 0-180m", profile: [5, 25, 180, 75, 15] },
+              stamps: [
+                { name: "Ferrol 码头/Concatedral de San Julian", coord: [43.4896, -8.2193] },
+                { name: "Neda 市区/旅舍", coord: [43.501, -8.158] },
+                { name: "Pontedeume 老城/旅舍", coord: [43.4072, -8.1729] },
+              ],
               center: [43.4072, -8.1729],
               points: [[43.4896, -8.2193], [43.5014, -8.1567], [43.4072, -8.1729]],
               tags: ["海湾", "第一天较长", "盖章x2"],
@@ -892,6 +1033,11 @@
               category: "camino",
               km: "约20km",
               trek: { distance: "约19.7km", ascent: "约520m", range: "海拔 15-220m", profile: [15, 220, 45, 170, 35] },
+              stamps: [
+                { name: "Pontedeume 出发地", coord: [43.4072, -8.1729] },
+                { name: "Mino / Ponte do Porco 一带", coord: [43.35, -8.205] },
+                { name: "Betanzos 老城/旅舍", coord: [43.2804, -8.2147] },
+              ],
               center: [43.2804, -8.2147],
               points: [[43.4072, -8.1729], [43.2804, -8.2147]],
               tags: ["中世纪小城", "起伏路", "补给"],
@@ -910,6 +1056,11 @@
               category: "camino",
               km: "25-28km",
               trek: { distance: "约24.1km", ascent: "约700m", range: "海拔 35-450m", profile: [35, 120, 260, 420, 450] },
+              stamps: [
+                { name: "Betanzos 出发地", coord: [43.2804, -8.2147] },
+                { name: "Presedo / Leiro 途中补给点", coord: [43.206, -8.269] },
+                { name: "Hospital de Bruma 旅舍", coord: [43.0905, -8.4053] },
+              ],
               center: [43.0905, -8.4053],
               points: [[43.2804, -8.2147], [43.0905, -8.4053]],
               tags: ["最累一天", "乡村", "住宿提前订"],
@@ -928,6 +1079,11 @@
               category: "camino",
               km: "约24km",
               trek: { distance: "约24.4km", ascent: "约215m", range: "海拔 220-450m", profile: [450, 390, 330, 280, 220] },
+              stamps: [
+                { name: "Hospital de Bruma 出发地", coord: [43.0905, -8.4053] },
+                { name: "A Rua / Ordes 方向途中点", coord: [43.056, -8.431] },
+                { name: "Sigüeiro 市区/旅舍", coord: [42.9671, -8.4436] },
+              ],
               center: [42.9671, -8.4436],
               points: [[43.0905, -8.4053], [42.9671, -8.4436]],
               tags: ["缓慢下降", "安静路段", "进入尾声"],
@@ -946,6 +1102,11 @@
               category: "camino",
               km: "16-17km",
               trek: { distance: "约15.7km", ascent: "约255m", range: "海拔 220-300m", profile: [220, 300, 260, 230, 260] },
+              stamps: [
+                { name: "Sigüeiro 出发地", coord: [42.9671, -8.4436] },
+                { name: "Meixonfrio / Santiago 北侧入口", coord: [42.904, -8.514] },
+                { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+              ],
               center: [42.8782, -8.5448],
               points: [[42.9671, -8.4436], [42.8782, -8.5448]],
               tags: ["抵达", "Compostela", "轻松收尾"],
@@ -1065,9 +1226,13 @@
 
       const routeLayer = L.layerGroup().addTo(map);
       const markerLayer = L.layerGroup().addTo(map);
+      const stampLayer = L.layerGroup().addTo(map);
       const markers = new Map();
+      let stampMarkers = [];
       let activeRoute = "vigo";
       let selectedId = "d1";
+      let panelCollapsed = false;
+      const mobilePanelQuery = window.matchMedia("(max-width: 759px)");
 
       function currentRoute() {
         return routes[activeRoute];
@@ -1108,10 +1273,21 @@
         });
       }
 
+      function stampIcon(index) {
+        return L.divIcon({
+          className: "",
+          html: `<span class="stamp-map-marker" aria-label="盖章点 ${index + 1}"></span>`,
+          iconSize: [20, 20],
+          iconAnchor: [10, 10],
+        });
+      }
+
       function renderMap() {
         routeLayer.clearLayers();
         markerLayer.clearLayers();
+        stampLayer.clearLayers();
         markers.clear();
+        stampMarkers = [];
 
         currentItems().forEach((item, index) => {
           if (item.points.length > 1) {
@@ -1128,6 +1304,14 @@
             .addTo(markerLayer)
             .on("click", () => selectDay(item.id, true));
           markers.set(item.id, marker);
+        });
+
+        const selected = currentItems().find((entry) => entry.id === selectedId);
+        selected?.stamps?.forEach((stamp, index) => {
+          const marker = L.marker(stamp.coord, { icon: stampIcon(index), zIndexOffset: 3000 + index })
+            .addTo(stampLayer)
+            .bindTooltip(stamp.name, { direction: "top", offset: [0, -10] });
+          stampMarkers.push(marker);
         });
       }
 
@@ -1176,7 +1360,6 @@
               <text x="${pad}" y="${pad - 5}" fill="#66736f" font-size="10">${max}m</text>
               <text x="${pad + 2}" y="${height - pad - 5}" fill="#66736f" font-size="10">${min}m</text>
             </svg>
-            <span class="elevation-caption">简化海拔图，根据分段海拔点生成；用于判断强度，不替代 GPX 导航。</span>
           </div>
         `;
       }
@@ -1186,11 +1369,34 @@
         return `
           <section class="trek-card" aria-label="徒步强度">
             <div class="trek-grid">
-              <div class="trek-metric"><b>${trek.distance}</b><span>距离</span></div>
-              <div class="trek-metric"><b>${trek.ascent}</b><span>累计爬升</span></div>
-              <div class="trek-metric"><b>${trek.range}</b><span>海拔范围</span></div>
+              <span class="trek-metric"><span>距离</span> <b>${trek.distance}</b></span>
+              <span class="trek-metric"><span>爬升</span> <b>${trek.ascent}</b></span>
+              <span class="trek-metric"><span>${trek.range}</span></span>
             </div>
             ${renderElevation(trek)}
+          </section>
+        `;
+      }
+
+      function renderStampCard(item) {
+        if (!item.stamps?.length) return "";
+        return `
+          <section class="stamp-card" aria-label="建议盖章点">
+            <div class="stamp-head">
+              <b>建议盖章点</b>
+              <span>${item.stamps.length} 个点位</span>
+            </div>
+            <p class="stamp-intro">今天建议盖 ${item.stamps.length} 个章，至少保证起点和终点各一枚。点击点位可在地图上定位。</p>
+            <ul class="stamp-list">
+              ${item.stamps.map((stamp, index) => `
+                <li>
+                  <button class="stamp-button" type="button" data-stamp-index="${index}">
+                    <em>${index + 1}</em>
+                    <span>${stamp.name}<small>${stamp.coord[0].toFixed(4)}, ${stamp.coord[1].toFixed(4)}</small></span>
+                  </button>
+                </li>
+              `).join("")}
+            </ul>
           </section>
         `;
       }
@@ -1200,12 +1406,10 @@
         const image = currentRoute().images?.[item.id];
         const detail = document.querySelector("#detail");
         detail.innerHTML = `
-          <div class="chips">
-            ${item.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
-          </div>
           <h2>${item.date} ${item.title}</h2>
           ${renderTrekCard(item.trek)}
-          <p>${item.text}</p>
+          ${renderStampCard(item)}
+          ${item.stamps?.length ? "" : `<p>${item.text}</p>`}
           <ul class="notes">
             ${item.notes.map((note) => `<li>${note}</li>`).join("")}
           </ul>
@@ -1219,6 +1423,15 @@
         `;
       }
 
+      function focusStamp(index) {
+        const item = currentItems().find((entry) => entry.id === selectedId);
+        const stamp = item?.stamps?.[index];
+        const marker = stampMarkers[index];
+        if (!stamp) return;
+        map.flyTo(stamp.coord, Math.max(map.getZoom(), 13), { duration: 0.65 });
+        window.setTimeout(() => marker?.openTooltip(), 680);
+      }
+
       function fitRoute(item) {
         const bounds = L.latLngBounds(item.points.map((point) => L.latLng(point[0], point[1])));
         fitBoundsAroundChrome(bounds.pad(0.42), item.points.length === 1 ? 11 : 9);
@@ -1227,10 +1440,28 @@
       function selectDay(id, moveMap = false) {
         selectedId = id;
         const item = currentItems().find((entry) => entry.id === selectedId);
+        if (mobilePanelQuery.matches && panelCollapsed) setPanelCollapsed(false, false);
         renderList();
         renderDetail();
         renderMap();
         if (moveMap && item) fitRoute(item);
+      }
+
+      function setPanelCollapsed(collapsed, refit = true) {
+        panelCollapsed = collapsed && mobilePanelQuery.matches;
+        const panel = document.querySelector(".panel");
+        const toggle = document.querySelector(".panel-toggle");
+        panel.classList.toggle("is-collapsed", panelCollapsed);
+        toggle.setAttribute("aria-expanded", String(!panelCollapsed));
+        toggle.setAttribute("aria-label", panelCollapsed ? "展开详情面板" : "收起详情面板");
+
+        if (refit) {
+          const item = currentItems().find((entry) => entry.id === selectedId);
+          window.setTimeout(() => {
+            map.invalidateSize();
+            if (item) fitRoute(item);
+          }, 230);
+        }
       }
 
       function fitCurrentRoute() {
@@ -1268,6 +1499,21 @@
 
       document.querySelector("#routeSelect").addEventListener("change", (event) => {
         switchRoute(event.target.value);
+      });
+
+      document.querySelector(".panel-toggle").addEventListener("click", () => {
+        setPanelCollapsed(!panelCollapsed);
+      });
+
+      mobilePanelQuery.addEventListener("change", () => {
+        setPanelCollapsed(false, false);
+        map.invalidateSize();
+      });
+
+      document.querySelector("#detail").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-stamp-index]");
+        if (!button) return;
+        focusStamp(Number(button.dataset.stampIndex));
       });
 
       renderRouteHeader();
