@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vigo Camino + Barcelona Itinerary Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --paper: #f7f3ea;
+        --paper-2: #ede6d8;
+        --ink: #1b2624;
+        --muted: #66736f;
+        --line: rgba(27, 38, 36, 0.16);
+        --coast: #0f6b7a;
+        --camino: #c65832;
+        --barcelona: #8f5b25;
+        --white: #fffdf8;
+        --shadow: 0 22px 60px rgba(31, 42, 39, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Source Sans 3", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .shell {
+        display: grid;
+        min-height: 100vh;
+        grid-template-rows: auto 1fr;
+      }
+
+      header {
+        display: grid;
+        gap: 18px;
+        padding: 22px 18px 18px;
+        border-bottom: 1px solid var(--line);
+        background:
+          linear-gradient(90deg, rgba(15, 107, 122, 0.09), transparent 36%),
+          var(--paper);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--coast);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 980px;
+        margin: 0;
+        font-family: "Fraunces", Georgia, serif;
+        font-size: clamp(2.2rem, 8vw, 5.7rem);
+        line-height: 0.95;
+        letter-spacing: 0;
+      }
+
+      .summary {
+        display: grid;
+        gap: 10px;
+        max-width: 920px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        min-height: 72px;
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 253, 248, 0.68);
+      }
+
+      .stat b {
+        display: block;
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.35rem;
+        line-height: 1.05;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      main {
+        display: grid;
+        min-height: 0;
+      }
+
+      .map-wrap {
+        position: relative;
+        min-height: 560px;
+      }
+
+      #map {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: #dbe8e3;
+      }
+
+      .panel {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        gap: 14px;
+        margin: 14px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 253, 248, 0.94);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper-2);
+      }
+
+      .tab {
+        min-height: 44px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .tab[aria-selected="true"] {
+        background: var(--ink);
+        color: var(--white);
+      }
+
+      .day-list {
+        display: grid;
+        gap: 8px;
+        max-height: 38vh;
+        overflow: auto;
+        padding-right: 2px;
+      }
+
+      .day-button {
+        display: grid;
+        grid-template-columns: 58px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 58px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+        transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+      }
+
+      .day-button:hover,
+      .day-button:focus-visible,
+      .day-button.active {
+        border-color: rgba(198, 88, 50, 0.44);
+        background: #fff7ec;
+        outline: none;
+      }
+
+      .day-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .day-date {
+        color: var(--camino);
+        font-weight: 800;
+        line-height: 1.05;
+      }
+
+      .day-title {
+        font-weight: 800;
+        line-height: 1.15;
+      }
+
+      .day-meta {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .day-km {
+        min-width: 52px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(15, 107, 122, 0.11);
+        color: var(--coast);
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .detail {
+        display: grid;
+        gap: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .detail h2 {
+        margin: 0;
+        font-family: "Fraunces", Georgia, serif;
+        font-size: clamp(1.75rem, 8vw, 3.1rem);
+        line-height: 1;
+      }
+
+      .detail p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(237, 230, 216, 0.5);
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .notes {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .notes li {
+        position: relative;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .notes li::before {
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--camino);
+        content: "";
+      }
+
+      .leaflet-control-attribution {
+        font-size: 10px;
+      }
+
+      .map-marker {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 2px solid var(--white);
+        border-radius: 50%;
+        background: var(--camino);
+        box-shadow: 0 8px 24px rgba(31, 42, 39, 0.24);
+        color: var(--white);
+        font-size: 0.78rem;
+        font-weight: 900;
+      }
+
+      .map-marker.coast {
+        background: var(--coast);
+      }
+
+      .map-marker.city {
+        background: var(--barcelona);
+      }
+
+      .map-marker.selected {
+        transform: scale(1.16);
+        box-shadow: 0 0 0 8px rgba(198, 88, 50, 0.16), 0 14px 26px rgba(31, 42, 39, 0.28);
+      }
+
+      @media (min-width: 760px) {
+        header {
+          grid-template-columns: 1.15fr 0.85fr;
+          align-items: end;
+          padding: 34px 36px 26px;
+        }
+
+        .stats {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .map-wrap {
+          min-height: calc(100vh - 238px);
+        }
+
+        .panel {
+          position: absolute;
+          top: 22px;
+          right: 22px;
+          width: min(430px, calc(100vw - 44px));
+          max-height: calc(100% - 44px);
+          overflow: hidden;
+        }
+
+        .day-list {
+          max-height: 35vh;
+        }
+      }
+
+      @media (min-width: 1180px) {
+        main {
+          min-height: 0;
+        }
+
+        .map-wrap {
+          min-height: calc(100vh - 220px);
+        }
+
+        .panel {
+          width: 460px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <p class="eyebrow">Sep 25 - Oct 06 / Vigo Camino + Barcelona</p>
+          <h1>海岸起步，走进圣地亚哥。</h1>
+        </div>
+        <div class="summary">
+          <p>
+            砍掉 Porto 后的紧凑路线：先在 Vigo 看海和休整，再用 5 天从 Vigo 走到
+            Santiago de Compostela，最后飞往 Barcelona 离境。
+          </p>
+          <div class="stats" aria-label="行程摘要">
+            <div class="stat"><b>12天</b><span>含抵达与离境</span></div>
+            <div class="stat"><b>5天</b><span>Camino 徒步</span></div>
+            <div class="stat"><b>约100km</b><span>Vigo 至 Santiago</span></div>
+            <div class="stat"><b>2晚+</b><span>Barcelona 精华</span></div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="map-wrap" aria-label="行程地图">
+          <div id="map"></div>
+          <aside class="panel" aria-label="每日详情">
+            <div class="tabs" role="tablist" aria-label="行程阶段">
+              <button class="tab" type="button" data-filter="all" aria-selected="true">全部</button>
+              <button class="tab" type="button" data-filter="camino" aria-selected="false">朝圣</button>
+              <button class="tab" type="button" data-filter="city" aria-selected="false">城市</button>
+            </div>
+            <div class="day-list" id="dayList" aria-label="每日行程列表"></div>
+            <article class="detail" id="detail" aria-live="polite"></article>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const itinerary = [
+        {
+          id: "arrival",
+          date: "9/25",
+          title: "抵达西班牙",
+          location: "Madrid 或 Barcelona 转 Vigo",
+          category: "city",
+          km: "交通日",
+          center: [40.4168, -3.7038],
+          points: [[40.4168, -3.7038], [42.2406, -8.7207]],
+          tags: ["抵达", "转机/火车", "不排硬景点"],
+          text:
+            "这天只按抵达日处理。若国际航班晚到，建议住 Madrid 一晚；若能顺利衔接，就当天转到 Vigo。",
+          notes: [
+            "保守预留入境、取行李、进城或换乘时间。",
+            "不要把 Cies Islands 或长距离市区观光塞进这天。",
+          ],
+        },
+        {
+          id: "vigo",
+          date: "9/26",
+          title: "Vigo 海湾休整",
+          location: "Vigo",
+          category: "coast",
+          km: "轻松",
+          center: [42.2406, -8.7207],
+          points: [[42.2406, -8.7207]],
+          tags: ["Monte O Castro", "老城", "海鲜"],
+          text:
+            "把 Vigo 当作朝圣前的缓冲站：看海湾、吃海鲜、确认朝圣护照和第一枚盖章点。",
+          notes: [
+            "Monte O Castro 适合俯瞰港口和海湾。",
+            "晚上可去老城或生蚝街，别走太累。",
+          ],
+        },
+        {
+          id: "cies",
+          date: "9/27",
+          title: "Cies Islands 或 Samil Beach",
+          location: "Vigo 海岸",
+          category: "coast",
+          km: "半日/一日",
+          center: [42.2246, -8.8973],
+          points: [[42.2406, -8.7207], [42.2246, -8.8973]],
+          tags: ["海岸线", "天气备选", "朝圣准备"],
+          text:
+            "天气和船期允许就去 Cies Islands；不适合出海时，改 Samil Beach 和 Vigo 市区慢逛。",
+          notes: [
+            "Cies 通常需要提前确认船票和入岛授权。",
+            "晚上整理背包，准备第二天从 Vigo 正式开走。",
+          ],
+        },
+        {
+          id: "d1",
+          date: "9/28",
+          title: "Vigo → Redondela",
+          location: "Camino Day 1",
+          category: "camino",
+          km: "15-16km",
+          center: [42.2839, -8.6097],
+          points: [[42.2406, -8.7207], [42.2839, -8.6097]],
+          tags: ["正式起走", "Vigo 海湾", "盖章x2"],
+          text:
+            "第一天距离友好，适合让身体进入徒步节奏。Vigo 起点要盖清楚第一枚章。",
+          notes: [
+            "Vigo 到 Santiago 卡在最后约 100km，别从 Redondela 才开始。",
+            "最后 100km 每天至少盖两枚章更稳。",
+          ],
+        },
+        {
+          id: "d2",
+          date: "9/29",
+          title: "Redondela → Pontevedra",
+          location: "Camino Day 2",
+          category: "camino",
+          km: "18-20km",
+          center: [42.431, -8.6444],
+          points: [[42.2839, -8.6097], [42.431, -8.6444]],
+          tags: ["小镇", "石板路", "补给容易"],
+          text:
+            "进入更典型的加利西亚乡村和小镇节奏。Pontevedra 老城漂亮，适合早到后散步。",
+          notes: [
+            "这天不算长，适合调整鞋袜和背包。",
+            "Pontevedra 住宿选择比小村镇更丰富。",
+          ],
+        },
+        {
+          id: "d3",
+          date: "9/30",
+          title: "Pontevedra → Caldas de Reis",
+          location: "Camino Day 3",
+          category: "camino",
+          km: "21-23km",
+          center: [42.6047, -8.642],
+          points: [[42.431, -8.6444], [42.6047, -8.642]],
+          tags: ["乡间路", "温泉小镇", "中段日"],
+          text:
+            "距离适中，是整段 Camino 的中间日。Caldas de Reis 以温泉和河边小镇氛围出名。",
+          notes: [
+            "午后注意脚底热区，及时贴防磨。",
+            "如果订行李转运，前一晚确认下一站住宿名。",
+          ],
+        },
+        {
+          id: "d4",
+          date: "10/01",
+          title: "Caldas de Reis → Padron",
+          location: "Camino Day 4",
+          category: "camino",
+          km: "18-19km",
+          center: [42.738, -8.6606],
+          points: [[42.6047, -8.642], [42.738, -8.6606]],
+          tags: ["河谷", "Padron 辣椒", "较轻松"],
+          text:
+            "相对轻松的一天。Padron 是进入 Santiago 前的重要停靠，也很适合好好吃一顿。",
+          notes: [
+            "可以尝试 Pimientos de Padron。",
+            "第二天到 Santiago 约 25km，今晚尽量早睡。",
+          ],
+        },
+        {
+          id: "d5",
+          date: "10/02",
+          title: "Padron → Santiago",
+          location: "Camino Day 5",
+          category: "camino",
+          km: "约25km",
+          center: [42.8782, -8.5448],
+          points: [[42.738, -8.6606], [42.8782, -8.5448]],
+          tags: ["抵达", "Compostela", "大教堂"],
+          text:
+            "最后一天最长。抵达后去 Pilgrim's Reception Office 领取 Compostela，晚上住 Santiago。",
+          notes: [
+            "带好 Credencial，确认最后几天章数完整。",
+            "如果抵达较晚，可次日上午再领证。",
+          ],
+        },
+        {
+          id: "santiago",
+          date: "10/03",
+          title: "Santiago → Barcelona",
+          location: "Santiago / Barcelona",
+          category: "city",
+          km: "飞行",
+          center: [41.3874, 2.1686],
+          points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+          tags: ["大教堂", "老城", "转场"],
+          text:
+            "上午留给 Santiago 老城和大教堂，下午或晚上直飞 Barcelona，减少陆路长途消耗。",
+          notes: [
+            "Santiago 到 Barcelona 建议直飞。",
+            "Barcelona 住宿尽量选 Eixample、Gothic/Born 或交通方便区域。",
+          ],
+        },
+        {
+          id: "barcelona-1",
+          date: "10/04",
+          title: "Barcelona 高迪日",
+          location: "Barcelona",
+          category: "city",
+          km: "城市步行",
+          center: [41.4036, 2.1744],
+          points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+          tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+          text:
+            "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+          notes: [
+            "圣家堂、桂尔公园、Casa Batllo 都建议提前买时段票。",
+            "徒步后第一天城市游别排太散。",
+          ],
+        },
+        {
+          id: "barcelona-2",
+          date: "10/05",
+          title: "Park Guell + Gothic/Born",
+          location: "Barcelona",
+          category: "city",
+          km: "城市步行",
+          center: [41.4145, 2.1527],
+          points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+          tags: ["桂尔公园", "哥特区", "海边"],
+          text:
+            "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+          notes: [
+            "若更想自然风景，可把这天改成 Montserrat 一日游。",
+            "10/06 离境前不要把购物和退税留到最后一刻。",
+          ],
+        },
+        {
+          id: "departure",
+          date: "10/06",
+          title: "Barcelona 离境",
+          location: "Barcelona Airport",
+          category: "city",
+          km: "返程",
+          center: [41.2974, 2.0833],
+          points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+          tags: ["离境", "机场预留", "缓冲"],
+          text:
+            "按返程航班时间预留机场交通和退税时间。若是晚班机，上午可做轻量补漏。",
+          notes: [
+            "Barcelona 市区到机场通常按 45-75 分钟预留更舒服。",
+            "这天只安排低风险活动。",
+          ],
+        },
+      ];
+
+      const categoryClass = {
+        camino: "camino",
+        coast: "coast",
+        city: "city",
+      };
+
+      const map = L.map("map", {
+        zoomControl: false,
+        scrollWheelZoom: true,
+      }).setView([42.1, -5.25], 6);
+
+      L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+
+      const routeLayer = L.layerGroup().addTo(map);
+      const markerLayer = L.layerGroup().addTo(map);
+      const markers = new Map();
+      let selectedId = "vigo";
+      let activeFilter = "all";
+
+      function routeColor(item) {
+        if (item.category === "camino") return getComputedStyle(document.documentElement).getPropertyValue("--camino").trim();
+        if (item.category === "coast") return getComputedStyle(document.documentElement).getPropertyValue("--coast").trim();
+        return getComputedStyle(document.documentElement).getPropertyValue("--barcelona").trim();
+      }
+
+      function markerIcon(item, index) {
+        const label = item.category === "camino" ? index - 2 : item.date.split("/")[1];
+        return L.divIcon({
+          className: "",
+          html: `<span class="map-marker ${categoryClass[item.category]} ${item.id === selectedId ? "selected" : ""}">${label}</span>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+        });
+      }
+
+      function renderMap() {
+        routeLayer.clearLayers();
+        markerLayer.clearLayers();
+        markers.clear();
+
+        itinerary.forEach((item, index) => {
+          if (item.points.length > 1) {
+            L.polyline(item.points, {
+              color: routeColor(item),
+              weight: item.id === selectedId ? 5 : 3,
+              opacity: item.id === selectedId ? 0.92 : 0.42,
+              dashArray: item.category === "city" ? "8 10" : null,
+            }).addTo(routeLayer);
+          }
+
+          const marker = L.marker(item.center, { icon: markerIcon(item, index) })
+            .addTo(markerLayer)
+            .on("click", () => selectDay(item.id, true));
+          markers.set(item.id, marker);
+        });
+      }
+
+      function filteredItems() {
+        if (activeFilter === "all") return itinerary;
+        if (activeFilter === "city") return itinerary.filter((item) => item.category === "city" || item.category === "coast");
+        return itinerary.filter((item) => item.category === activeFilter);
+      }
+
+      function renderList() {
+        const list = document.querySelector("#dayList");
+        list.innerHTML = "";
+
+        filteredItems().forEach((item) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `day-button ${item.id === selectedId ? "active" : ""}`;
+          button.innerHTML = `
+            <span class="day-date">${item.date}</span>
+            <span>
+              <span class="day-title">${item.title}</span>
+              <span class="day-meta">${item.location}</span>
+            </span>
+            <span class="day-km">${item.km}</span>
+          `;
+          button.addEventListener("click", () => selectDay(item.id, true));
+          list.appendChild(button);
+        });
+      }
+
+      function renderDetail() {
+        const item = itinerary.find((entry) => entry.id === selectedId) || itinerary[0];
+        const detail = document.querySelector("#detail");
+        detail.innerHTML = `
+          <div class="chips">
+            ${item.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
+          </div>
+          <h2>${item.date} ${item.title}</h2>
+          <p>${item.text}</p>
+          <ul class="notes">
+            ${item.notes.map((note) => `<li>${note}</li>`).join("")}
+          </ul>
+        `;
+      }
+
+      function fitRoute(item) {
+        const bounds = L.latLngBounds(item.points.map((point) => L.latLng(point[0], point[1])));
+        map.fitBounds(bounds.pad(0.42), { animate: true, maxZoom: item.points.length === 1 ? 11 : 9 });
+      }
+
+      function selectDay(id, moveMap = false) {
+        selectedId = id;
+        const item = itinerary.find((entry) => entry.id === selectedId);
+        renderList();
+        renderDetail();
+        renderMap();
+        if (moveMap && item) fitRoute(item);
+      }
+
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeFilter = tab.dataset.filter;
+          document.querySelectorAll(".tab").forEach((button) => {
+            button.setAttribute("aria-selected", String(button === tab));
+          });
+          renderList();
+        });
+      });
+
+      renderMap();
+      renderList();
+      renderDetail();
+      map.fitBounds(L.latLngBounds(itinerary.flatMap((item) => item.points)).pad(0.18));
+    </script>
+  </body>
+</html>
