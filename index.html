@@ -1134,6 +1134,7 @@
           button.addEventListener("click", () => selectDay(item.id, true));
           list.appendChild(button);
         });
+        list.querySelector(".date-button.active")?.scrollIntoView({ block: "nearest", inline: "center" });
       }
 
       function renderElevation(trek) {
