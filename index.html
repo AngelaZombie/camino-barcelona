@@ -228,7 +228,8 @@
 
       .detail {
         display: grid;
-        gap: 14px;
+        align-content: start;
+        gap: 10px;
         min-height: 0;
         overflow: auto;
         padding-right: 4px;
@@ -236,8 +237,6 @@
       }
 
       .detail-figure {
-        display: grid;
-        gap: 7px;
         margin: 0;
       }
 
@@ -251,12 +250,6 @@
         background: var(--paper-2);
       }
 
-      .detail-figure figcaption {
-        color: var(--muted);
-        font-size: 0.82rem;
-        line-height: 1.35;
-      }
-
       .detail h2 {
         margin: 0;
         font-family: "Fraunces", Georgia, serif;
@@ -268,29 +261,33 @@
         margin: 0;
         color: var(--muted);
         font-size: 1rem;
-        line-height: 1.55;
+        line-height: 1.42;
       }
 
       .chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
       }
 
       .chip {
-        padding: 7px 10px;
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 28px;
+        padding: 5px 9px;
         border: 1px solid var(--line);
         border-radius: 999px;
         background: rgba(237, 230, 216, 0.5);
         color: var(--ink);
-        font-size: 0.88rem;
+        font-size: 0.82rem;
         font-weight: 700;
       }
 
       .trek-card {
         display: grid;
-        gap: 12px;
-        padding: 12px;
+        gap: 8px;
+        padding: 10px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: rgba(237, 230, 216, 0.42);
@@ -307,8 +304,8 @@
       .trek-metric {
         display: grid;
         gap: 2px;
-        min-height: 58px;
-        padding: 9px;
+        min-height: 50px;
+        padding: 8px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: rgba(255, 253, 248, 0.78);
@@ -329,24 +326,25 @@
 
       .elevation {
         display: grid;
-        gap: 6px;
+        gap: 4px;
       }
 
       .elevation svg {
         display: block;
         width: 100%;
+        max-height: 118px;
         height: auto;
       }
 
       .elevation-caption {
         color: var(--muted);
         font-size: 0.78rem;
-        line-height: 1.35;
+        line-height: 1.3;
       }
 
       .notes {
         display: grid;
-        gap: 8px;
+        gap: 6px;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -356,7 +354,7 @@
         position: relative;
         padding-left: 18px;
         color: var(--muted);
-        line-height: 1.45;
+        line-height: 1.38;
       }
 
       .notes li::before {
@@ -386,6 +384,7 @@
         color: var(--white);
         font-size: 0.72rem;
         font-weight: 900;
+        transform: translate(var(--marker-x, 0), var(--marker-y, 0));
       }
 
       .map-marker.coast {
@@ -397,7 +396,7 @@
       }
 
       .map-marker.selected {
-        transform: scale(1.16);
+        transform: translate(var(--marker-x, 0), var(--marker-y, 0)) scale(1.16);
         box-shadow: 0 0 0 8px rgba(198, 88, 50, 0.16), 0 14px 26px rgba(31, 42, 39, 0.28);
       }
 
@@ -444,7 +443,6 @@
           max-height: min(60dvh, calc(100dvh - 88px - var(--safe-top)));
         }
 
-        .detail-figure figcaption,
         .elevation-caption {
           display: none;
         }
@@ -1091,9 +1089,20 @@
 
       function markerIcon(item, index) {
         const label = item.date;
+        const mobile = window.matchMedia("(max-width: 759px)").matches;
+        const offsets = [
+          [0, 0],
+          [18, -12],
+          [-18, -12],
+          [18, 12],
+          [-18, 12],
+          [0, -24],
+          [0, 24],
+        ];
+        const [offsetX, offsetY] = mobile ? offsets[index % offsets.length] : [0, 0];
         return L.divIcon({
           className: "",
-          html: `<span class="map-marker ${categoryClass[item.category]} ${item.id === selectedId ? "selected" : ""}">${label}</span>`,
+          html: `<span class="map-marker ${categoryClass[item.category]} ${item.id === selectedId ? "selected" : ""}" style="--marker-x: ${offsetX}px; --marker-y: ${offsetY}px;">${label}</span>`,
           iconSize: [46, 30],
           iconAnchor: [23, 15],
         });
@@ -1114,7 +1123,8 @@
             }).addTo(routeLayer);
           }
 
-          const marker = L.marker(item.center, { icon: markerIcon(item, index) })
+          const zIndexOffset = item.category === "camino" ? 2000 - index : item.category === "coast" ? 1000 - index : 100 - index;
+          const marker = L.marker(item.center, { icon: markerIcon(item, index), zIndexOffset })
             .addTo(markerLayer)
             .on("click", () => selectDay(item.id, true));
           markers.set(item.id, marker);
@@ -1190,14 +1200,6 @@
         const image = currentRoute().images?.[item.id];
         const detail = document.querySelector("#detail");
         detail.innerHTML = `
-          ${
-            image
-              ? `<figure class="detail-figure">
-                  <img src="${image.url}" alt="${item.title}">
-                  <figcaption>${image.caption}</figcaption>
-                </figure>`
-              : ""
-          }
           <div class="chips">
             ${item.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
           </div>
@@ -1207,12 +1209,19 @@
           <ul class="notes">
             ${item.notes.map((note) => `<li>${note}</li>`).join("")}
           </ul>
+          ${
+            image
+              ? `<figure class="detail-figure">
+                  <img src="${image.url}" alt="${item.title}">
+                </figure>`
+              : ""
+          }
         `;
       }
 
       function fitRoute(item) {
         const bounds = L.latLngBounds(item.points.map((point) => L.latLng(point[0], point[1])));
-        map.fitBounds(bounds.pad(0.42), { animate: true, maxZoom: item.points.length === 1 ? 11 : 9 });
+        fitBoundsAroundChrome(bounds.pad(0.42), item.points.length === 1 ? 11 : 9);
       }
 
       function selectDay(id, moveMap = false) {
@@ -1227,7 +1236,24 @@
       function fitCurrentRoute() {
         const focusItems = currentItems().filter((item) => item.category === "camino" || item.category === "coast");
         const points = (focusItems.length ? focusItems : currentItems()).flatMap((item) => item.points);
-        map.fitBounds(L.latLngBounds(points).pad(0.24));
+        fitBoundsAroundChrome(L.latLngBounds(points).pad(0.24));
+      }
+
+      function fitBoundsAroundChrome(bounds, maxZoom = 9) {
+        const panel = document.querySelector(".panel")?.getBoundingClientRect();
+        const control = document.querySelector(".route-control")?.getBoundingClientRect();
+        const desktop = window.matchMedia("(min-width: 760px)").matches;
+        const topPadding = Math.ceil((control?.height || 0) + (desktop ? 28 : 72));
+        const rightPadding = desktop ? Math.ceil((panel?.width || 0) + 44) : 24;
+        const bottomPadding = desktop ? 34 : Math.ceil((panel?.height || 0) + 34);
+
+        map.invalidateSize();
+        map.fitBounds(bounds, {
+          animate: true,
+          maxZoom,
+          paddingTopLeft: [24, topPadding],
+          paddingBottomRight: [rightPadding, bottomPadding],
+        });
       }
 
       function switchRoute(routeKey) {
