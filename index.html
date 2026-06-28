@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vigo Camino + Barcelona Itinerary Map</title>
+    <title>Camino Routes + Barcelona Itinerary Map</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -139,7 +139,7 @@
         top: max(14px, calc(var(--safe-top) + 10px));
         left: 14px;
         z-index: 3;
-        width: min(268px, calc(100vw - 28px));
+        width: min(340px, calc(100vw - 28px));
       }
 
       .route-control select {
@@ -524,7 +524,7 @@
         .route-control {
           top: 22px;
           left: 22px;
-          width: 310px;
+          width: 360px;
           padding: 10px;
         }
 
@@ -606,7 +606,11 @@
           <div class="route-control">
             <select id="routeSelect" aria-label="切换路线版本">
               <option value="vigo">版本1：Vigo 海岸起步</option>
-              <option value="ferrol">版本2：Ferrol 英国之路</option>
+              <option value="tui">版本2：Tui 葡萄牙中线</option>
+              <option value="ferrol">版本3：Ferrol 英国之路</option>
+              <option value="sarria">版本4：Sarria 法国之路</option>
+              <option value="ourense">版本5：Ourense Sanabres</option>
+              <option value="lugo">版本6：Lugo 原始之路尾段</option>
             </select>
           </div>
           <aside class="panel" aria-label="每日详情">
@@ -628,17 +632,18 @@
         {
           id: "arrival",
           date: "9/25",
-          title: "抵达西班牙",
-          location: "Madrid 或 Barcelona 转 Vigo",
+          title: "广州 → Madrid → Vigo",
+          location: "Guangzhou / Madrid / Vigo",
           category: "city",
           km: "交通日",
-          center: [40.4168, -3.7038],
-          points: [[40.4168, -3.7038], [42.2406, -8.7207]],
-          tags: ["抵达", "转机/火车", "不排硬景点"],
+          center: [42.2318, -8.6268],
+          points: [[40.4168, -3.7038], [42.2318, -8.6268], [42.2406, -8.7207]],
+          tags: ["CAN出发", "VGO首选", "不排硬景点"],
           text:
-            "这天只按抵达日处理。若国际航班晚到，建议住 Madrid 一晚；若能顺利衔接，就当天转到 Vigo。",
+            "广州出发优先用 Madrid 入境，再接国内航班落 Vigo Airport。VGO 离 Vigo 市区最近，适合这版海岸起步。",
           notes: [
-            "保守预留入境、取行李、进城或换乘时间。",
+            "首选：CAN → MAD → VGO；备选：CAN → BCN/MAD → SCQ，再转到 Vigo。",
+            "若国际段晚到或错过国内段，就住 Madrid 一晚，第二天飞 VGO 或 SCQ。",
             "不要把 Cies Islands 或长距离市区观光塞进这天。",
           ],
         },
@@ -862,14 +867,14 @@
 
       const routes = {
         vigo: {
-          eyebrow: "Sep 25 - Oct 06 / Vigo Camino + Barcelona",
+          eyebrow: "Sep 25 - Oct 06 / Guangzhou to Vigo Camino + Barcelona",
           summary:
-            "砍掉 Porto 后的紧凑路线：先在 Vigo 看海和休整，再用 5 天从 Vigo 走到 Santiago de Compostela，最后飞往 Barcelona 离境。",
+            "广州经 Madrid 入境后优先落地 Vigo Airport，先在 Vigo 看海和休整，再用 5 天走到 Santiago de Compostela，最后飞往 Barcelona 离境。",
           stats: [
             ["12天", "含抵达与离境"],
             ["5天", "Camino 徒步"],
             ["约100km", "Vigo 至 Santiago"],
-            ["2晚+", "Barcelona 精华"],
+            ["VGO", "首选落地机场"],
           ],
           defaultSelected: "d1",
           images: {
@@ -924,15 +929,316 @@
           },
           items: itinerary,
         },
-        ferrol: {
-          eyebrow: "Sep 25 - Oct 06 / Camino Ingles + Barcelona",
+        tui: {
+          eyebrow: "Sep 25 - Oct 06 / Tui Portuguese Central + Barcelona",
           summary:
-            "少折腾版本：全程放在西班牙境内，从 Ferrol 走英国之路到 Santiago，前段有海湾和港口风景，再飞 Barcelona 离境。",
+            "广州经 Madrid 入境后落 Vigo Airport，再短转到 Tui。从 Tui 走葡萄牙中线最后 100km+，机场近、补给稳、节奏比 Vigo 海岸版更经典。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["6天", "Camino 徒步"],
+            ["约115km", "Tui 至 Santiago"],
+            ["VGO", "首选落地机场"],
+          ],
+          defaultSelected: "d1",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg/960px-Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg",
+              caption: "Tui 版本从葡萄牙中线进入加利西亚城镇带。图片：Wikimedia Commons",
+            },
+            tui: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg/960px-Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg",
+              caption: "Tui 起走后会并入 Redondela、Pontevedra、Padron 这一条经典线。图片：Wikimedia Commons",
+            },
+            d1: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg/960px-Casa_Azul_%28ayuntamiento_de_Pontevedra%29_-_Pontevedra_capital.jpg",
+              caption: "葡萄牙中线前段补给密度较好。图片：Wikimedia Commons",
+            },
+            d2: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/R%C3%BAa_Alta_-_Pontevedra_capital.jpg/960px-R%C3%BAa_Alta_-_Pontevedra_capital.jpg",
+              caption: "Pontevedra 老城是这条线的好停靠。图片：Wikimedia Commons",
+            },
+            d3: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Dolores_Mosquera._Caldas_de_Reis._Galiza._eue.jpg/960px-Dolores_Mosquera._Caldas_de_Reis._Galiza._eue.jpg",
+              caption: "Caldas de Reis 是中段温泉小镇。图片：Wikimedia Commons",
+            },
+            d4: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Padron%2C_Galicia%2C_Spain.JPG/960px-Padron%2C_Galicia%2C_Spain.JPG",
+              caption: "Padron 是进 Santiago 前的重要停靠。图片：Wikimedia Commons",
+            },
+            d5: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "抵达 Santiago de Compostela。图片：Wikimedia Commons",
+            },
+            d6: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Santiago 大教堂是路线终点。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "从 Santiago 飞 Barcelona。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 高迪日。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日。图片：Wikimedia Commons",
+            },
+          },
+          items: [
+            {
+              id: "arrival",
+              date: "9/25",
+              title: "广州 → Madrid → Vigo",
+              location: "Guangzhou / Madrid / Vigo",
+              category: "city",
+              km: "交通日",
+              center: [42.2318, -8.6268],
+              points: [[40.4168, -3.7038], [42.2318, -8.6268], [42.047, -8.644]],
+              tags: ["CAN出发", "VGO首选", "近Tui"],
+              text:
+                "Tui 离 Vigo Airport 很近，适合广州经 Madrid 入境后当天接到加利西亚，第二天再轻松转到 Tui。",
+              notes: [
+                "首选：CAN → MAD → VGO；备选：CAN → MAD/BCN → SCQ，再转 Vigo/Tui。",
+                "VGO 到 Tui 地面转场短，适合把抵达日风险压低。",
+                "如果国内段晚到，可以先住 Vigo，9/26 再去 Tui。",
+              ],
+            },
+            {
+              id: "tui",
+              date: "9/26",
+              title: "Vigo → Tui 准备起走",
+              location: "Tui",
+              category: "coast",
+              km: "轻松",
+              center: [42.047, -8.644],
+              points: [[42.2406, -8.7207], [42.047, -8.644]],
+              tags: ["边境城", "朝圣护照", "补给"],
+              text:
+                "转到 Tui 后只做轻量准备：取 Credencial、买补给、看老城和大教堂，晚上早点休息。",
+              notes: [
+                "Tui 起走超过 100km，是葡萄牙中线很稳妥的 Compostela 起点。",
+                "这版比 Vigo 海岸版多一天徒步，但路线更经典、补给更稳定。",
+              ],
+            },
+            {
+              id: "d1",
+              date: "9/27",
+              title: "Tui → O Porrino",
+              location: "Camino Portugues Day 1",
+              category: "camino",
+              km: "16-18km",
+              trek: { distance: "约17.1km", ascent: "约210m", range: "海拔 5-120m", profile: [20, 80, 120, 70, 35] },
+              stamps: [
+                { name: "Tui 大教堂/老城", coord: [42.047, -8.644] },
+                { name: "Ribadelouro / 途中咖啡馆", coord: [42.104, -8.62] },
+                { name: "O Porrino 住宿点", coord: [42.1615, -8.6195] },
+              ],
+              center: [42.1615, -8.6195],
+              points: [[42.047, -8.644], [42.1615, -8.6195]],
+              tags: ["正式起走", "距离友好", "盖章x2"],
+              text:
+                "第一天距离温和，适合进入节奏。O Porrino 城镇功能完整，住宿和晚餐选择比较稳。",
+              notes: [
+                "从今天起每天至少盖两枚章更稳。",
+                "工业区路段不必恋战，重心放在稳定节奏。",
+              ],
+            },
+            {
+              id: "d2",
+              date: "9/28",
+              title: "O Porrino → Redondela",
+              location: "Camino Portugues Day 2",
+              category: "camino",
+              km: "15-16km",
+              trek: { distance: "约15.5km", ascent: "约260m", range: "海拔 20-230m", profile: [35, 145, 230, 120, 15] },
+              stamps: [
+                { name: "O Porrino 出发地", coord: [42.1615, -8.6195] },
+                { name: "Mos / 途中补给点", coord: [42.196, -8.609] },
+                { name: "Redondela 市区", coord: [42.2839, -8.6097] },
+              ],
+              center: [42.2839, -8.6097],
+              points: [[42.1615, -8.6195], [42.2839, -8.6097]],
+              tags: ["上坡", "并线前夜", "轻中等"],
+              text:
+                "这天有上坡，但距离不长。抵达 Redondela 后会与 Vigo 海岸线接近同一节奏。",
+              notes: [
+                "早上别冲太快，上坡段保持心率舒服。",
+                "Redondela 住宿建议提前订，热门季节会紧张。",
+              ],
+            },
+            {
+              id: "d3",
+              date: "9/29",
+              title: "Redondela → Pontevedra",
+              location: "Camino Portugues Day 3",
+              category: "camino",
+              km: "18-20km",
+              trek: { distance: "约19.6km", ascent: "约390m", range: "海拔 15-165m", profile: [15, 150, 45, 165, 25] },
+              stamps: [
+                { name: "Redondela 出发地", coord: [42.2839, -8.6097] },
+                { name: "Arcade / Pontesampaio 一带", coord: [42.339, -8.607] },
+                { name: "Pontevedra 老城/旅舍", coord: [42.431, -8.6444] },
+              ],
+              center: [42.431, -8.6444],
+              points: [[42.2839, -8.6097], [42.431, -8.6444]],
+              tags: ["小镇", "石板路", "补给容易"],
+              text:
+                "进入典型加利西亚小镇节奏。Pontevedra 老城漂亮，适合早到后散步。",
+              notes: [
+                "这天适合调整鞋袜和背包。",
+                "Pontevedra 住宿选择比小村镇更丰富。",
+              ],
+            },
+            {
+              id: "d4",
+              date: "9/30",
+              title: "Pontevedra → Caldas de Reis",
+              location: "Camino Portugues Day 4",
+              category: "camino",
+              km: "21-23km",
+              trek: { distance: "约21.1km", ascent: "约210m", range: "海拔 15-120m", profile: [25, 80, 55, 120, 25] },
+              stamps: [
+                { name: "Pontevedra 出发地", coord: [42.431, -8.6444] },
+                { name: "San Amaro / Barro 途中补给点", coord: [42.536, -8.65] },
+                { name: "Caldas de Reis 住宿点", coord: [42.6047, -8.642] },
+              ],
+              center: [42.6047, -8.642],
+              points: [[42.431, -8.6444], [42.6047, -8.642]],
+              tags: ["乡间路", "温泉小镇", "中段日"],
+              text:
+                "距离适中，是中段节奏日。Caldas de Reis 以温泉和河边小镇氛围出名。",
+              notes: [
+                "午后注意脚底热区，及时贴防磨。",
+                "如果订行李转运，前一晚确认下一站住宿名。",
+              ],
+            },
+            {
+              id: "d5",
+              date: "10/01",
+              title: "Caldas de Reis → Padron",
+              location: "Camino Portugues Day 5",
+              category: "camino",
+              km: "18-19km",
+              trek: { distance: "约18.6km", ascent: "约190m", range: "海拔 5-115m", profile: [25, 70, 45, 115, 5] },
+              stamps: [
+                { name: "Caldas de Reis 出发地", coord: [42.6047, -8.642] },
+                { name: "Valga / San Miguel de Valga", coord: [42.697, -8.648] },
+                { name: "Padron 市区/旅舍", coord: [42.738, -8.6606] },
+              ],
+              center: [42.738, -8.6606],
+              points: [[42.6047, -8.642], [42.738, -8.6606]],
+              tags: ["河谷", "Padron 辣椒", "较轻松"],
+              text:
+                "相对轻松的一天。Padron 是进入 Santiago 前的重要停靠，也很适合好好吃一顿。",
+              notes: [
+                "可以尝试 Pimientos de Padron。",
+                "第二天到 Santiago 约 25km，今晚尽量早睡。",
+              ],
+            },
+            {
+              id: "d6",
+              date: "10/02",
+              title: "Padron → Santiago",
+              location: "Camino Portugues Day 6",
+              category: "camino",
+              km: "约25km",
+              trek: { distance: "约24.4km", ascent: "约410m", range: "海拔 5-260m", profile: [5, 80, 145, 85, 260] },
+              stamps: [
+                { name: "Padron 出发地", coord: [42.738, -8.6606] },
+                { name: "A Escravitude / Santuario", coord: [42.785, -8.653] },
+                { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+              ],
+              center: [42.8782, -8.5448],
+              points: [[42.738, -8.6606], [42.8782, -8.5448]],
+              tags: ["抵达", "Compostela", "大教堂"],
+              text:
+                "最后一天最长。抵达后去 Pilgrim's Reception Office 领取 Compostela，晚上住 Santiago。",
+              notes: [
+                "带好 Credencial，确认最后几天章数完整。",
+                "如果抵达较晚，可次日上午再领证。",
+              ],
+            },
+            {
+              id: "santiago",
+              date: "10/03",
+              title: "Santiago → Barcelona",
+              location: "Santiago / Barcelona",
+              category: "city",
+              km: "飞行",
+              center: [41.3874, 2.1686],
+              points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+              tags: ["转场", "直飞优先", "少折腾"],
+              text:
+                "从 Santiago 飞 Barcelona，避免长时间陆路转车。抵达后只安排晚餐和轻松散步。",
+              notes: [
+                "优先选白天或傍晚直飞，别压到太晚。",
+                "Barcelona 住宿选交通方便区域，减少最后几天移动成本。",
+              ],
+            },
+            {
+              id: "barcelona-1",
+              date: "10/04",
+              title: "Barcelona 高迪日",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4036, 2.1744],
+              points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+              tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+              text:
+                "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+              notes: [
+                "提前订时段票，减少现场排队。",
+                "徒步后城市游别排太散，少换乘更舒服。",
+              ],
+            },
+            {
+              id: "barcelona-2",
+              date: "10/05",
+              title: "Park Guell + Gothic/Born",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4145, 2.1527],
+              points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+              tags: ["桂尔公园", "哥特区", "海边"],
+              text:
+                "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+              notes: [
+                "如果更想自然风景，可把这天改成 Montserrat。",
+                "10/06 离境前不要把退税和购物留到最后一刻。",
+              ],
+            },
+            {
+              id: "departure",
+              date: "10/06",
+              title: "Barcelona 离境",
+              location: "Barcelona Airport",
+              category: "city",
+              km: "返程",
+              center: [41.2974, 2.0833],
+              points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+              tags: ["离境", "机场预留", "缓冲"],
+              text:
+                "按返程航班时间预留机场交通和退税时间。若是晚班机，上午只做低风险补漏。",
+              notes: [
+                "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
+                "离境日不再安排跨城活动。",
+              ],
+            },
+          ],
+        },
+        ferrol: {
+          eyebrow: "Sep 25 - Oct 06 / Guangzhou to Camino Ingles + Barcelona",
+          summary:
+            "广州经 Madrid 入境后优先落地 A Coruna Airport，再转 Ferrol 走英国之路到 Santiago；比跨境路线更少折腾。",
           stats: [
             ["12天", "含抵达与离境"],
             ["5天", "Camino Ingles"],
             ["约113km", "Ferrol 至 Santiago"],
-            ["2晚+", "Barcelona 精华"],
+            ["LCG", "首选落地机场"],
           ],
           defaultSelected: "d1",
           images: {
@@ -989,18 +1295,19 @@
             {
               id: "arrival",
               date: "9/25",
-              title: "抵达西班牙",
-              location: "Madrid / Barcelona / A Coruna",
+              title: "广州 → Madrid → A Coruna",
+              location: "Guangzhou / Madrid / A Coruna",
               category: "city",
               km: "交通日",
-              center: [40.4168, -3.7038],
-              points: [[40.4168, -3.7038], [43.3623, -8.4115]],
-              tags: ["抵达", "少换乘", "不硬排景点"],
+              center: [43.3021, -8.3773],
+              points: [[40.4168, -3.7038], [43.3021, -8.3773], [43.4896, -8.2193]],
+              tags: ["CAN出发", "LCG首选", "不硬排景点"],
               text:
-                "这天只做抵达和转场。若国际航班到得晚，就住 Madrid 或 Barcelona；若衔接顺利，可以直接飞到 A Coruna。",
+                "这天只做抵达和转场。Ferrol 版本首选落地 A Coruna Airport，机场到 Ferrol 的地面距离比 Santiago 更友好。",
               notes: [
-                "核心目标是把跨城压力放低，不把第一天当游玩日。",
-                "A Coruna 到 Ferrol 比从 Vigo 起走更顺，不需要跨境。",
+                "首选：CAN → MAD → LCG；备选：CAN → MAD/BCN → SCQ，再转 Ferrol。",
+                "若国内段衔接紧张，宁可住 Madrid 一晚，第二天飞 LCG 后进 Ferrol。",
+                "A Coruna 到 Ferrol 比从 Vigo 或 Santiago 起走更顺，不需要跨境。",
               ],
             },
             {
@@ -1218,6 +1525,833 @@
               notes: [
                 "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
                 "少折腾版本的最后一天不再安排跨城活动。",
+              ],
+            },
+          ],
+        },
+        sarria: {
+          eyebrow: "Sep 25 - Oct 06 / Sarria French Way + Barcelona",
+          summary:
+            "最经典、配套最成熟的法国之路尾段。广州经 Madrid 入境后优先飞 Santiago Airport，再转 Sarria 起走，适合第一次 Camino 且希望住宿补给稳的人。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["6天", "Camino Frances"],
+            ["约115km", "Sarria 至 Santiago"],
+            ["SCQ", "首选落地机场"],
+          ],
+          defaultSelected: "d1",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Sarria 版本从 Santiago Airport 转入内陆起点。图片：Wikimedia Commons",
+            },
+            sarria: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "法国之路尾段是最成熟的 Compostela 路线。图片：Wikimedia Commons",
+            },
+            d6: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Santiago 大教堂是法国之路尾段终点。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "从 Santiago 飞 Barcelona。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 高迪日。图片：Wikimedia Commons",
+            },
+            "barcelona-2": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 第二天可做高迪、老城或海边。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日。图片：Wikimedia Commons",
+            },
+          },
+          items: [
+            {
+              id: "arrival",
+              date: "9/25",
+              title: "广州 → Madrid → Santiago",
+              location: "Guangzhou / Madrid / Santiago",
+              category: "city",
+              km: "交通日",
+              center: [42.8963, -8.4151],
+              points: [[40.4168, -3.7038], [42.8963, -8.4151], [42.781, -7.414]],
+              tags: ["CAN出发", "SCQ首选", "经典线"],
+              text:
+                "Sarria 没有机场，首选飞到 Santiago Airport，再用火车/巴士/包车转到 Sarria。航班衔接比追求最近小机场更重要。",
+              notes: [
+                "首选：CAN → MAD → SCQ；备选：CAN → MAD/BCN → LCG，再转 Sarria。",
+                "若抵达晚，住 Santiago 一晚，9/26 白天去 Sarria 更稳。",
+                "法国之路尾段人多、服务成熟，适合第一次 Camino。",
+              ],
+            },
+            {
+              id: "sarria",
+              date: "9/26",
+              title: "Santiago → Sarria 准备起走",
+              location: "Sarria",
+              category: "coast",
+              km: "转场+休整",
+              center: [42.781, -7.414],
+              points: [[42.8782, -8.5448], [42.781, -7.414]],
+              tags: ["朝圣护照", "补给", "早睡"],
+              text:
+                "白天转到 Sarria，下午处理 Credencial、补给和住宿确认。Sarria 是法国之路最后 100km 最常见起点。",
+              notes: [
+                "热门季节 Sarria 住宿和行李转运都建议提前订。",
+                "这版风景和朝圣氛围最经典，但路上人也最多。",
+              ],
+            },
+            {
+              id: "d1",
+              date: "9/27",
+              title: "Sarria → Portomarin",
+              location: "Camino Frances Day 1",
+              category: "camino",
+              km: "22-23km",
+              trek: { distance: "约22.4km", ascent: "约380m", range: "海拔 350-660m", profile: [450, 620, 520, 660, 350] },
+              stamps: [
+                { name: "Sarria 出发地", coord: [42.781, -7.414] },
+                { name: "Barbadelo / 途中补给点", coord: [42.792, -7.456] },
+                { name: "Portomarin 市区", coord: [42.807, -7.616] },
+              ],
+              center: [42.807, -7.616],
+              points: [[42.781, -7.414], [42.807, -7.616]],
+              tags: ["经典起点", "乡间路", "盖章x2"],
+              text:
+                "正式进入法国之路尾段。第一天距离适中，Portomarin 是很成熟的停靠城镇。",
+              notes: [
+                "从今天起每天至少盖两枚章更稳。",
+                "Portomarin 住宿多，但热门时段仍建议提前锁定。",
+              ],
+            },
+            {
+              id: "d2",
+              date: "9/28",
+              title: "Portomarin → Palas de Rei",
+              location: "Camino Frances Day 2",
+              category: "camino",
+              km: "24-25km",
+              trek: { distance: "约24.8km", ascent: "约520m", range: "海拔 350-720m", profile: [350, 620, 720, 610, 565] },
+              stamps: [
+                { name: "Portomarin 出发地", coord: [42.807, -7.616] },
+                { name: "Gonzar / Ventas de Naron", coord: [42.84, -7.69] },
+                { name: "Palas de Rei 住宿点", coord: [42.873, -7.868] },
+              ],
+              center: [42.873, -7.868],
+              points: [[42.807, -7.616], [42.873, -7.868]],
+              tags: ["长一点", "补给稳定", "缓坡"],
+              text:
+                "这天距离略长，整体服务成熟。早点出发，午后留出恢复时间。",
+              notes: [
+                "沿途咖啡馆较多，不必背太重。",
+                "Palas de Rei 晚上以休息为主，少安排额外步行。",
+              ],
+            },
+            {
+              id: "d3",
+              date: "9/29",
+              title: "Palas de Rei → Melide",
+              location: "Camino Frances Day 3",
+              category: "camino",
+              km: "14-15km",
+              trek: { distance: "约14.6km", ascent: "约260m", range: "海拔 430-610m", profile: [565, 520, 610, 470, 455] },
+              stamps: [
+                { name: "Palas de Rei 出发地", coord: [42.873, -7.868] },
+                { name: "San Xulian / Leboreiro", coord: [42.9, -7.94] },
+                { name: "Melide 市区", coord: [42.913, -8.014] },
+              ],
+              center: [42.913, -8.014],
+              points: [[42.873, -7.868], [42.913, -8.014]],
+              tags: ["短日", "章鱼", "恢复"],
+              text:
+                "故意安排短一点，给脚和膝盖恢复。Melide 适合吃 pulpo，也方便补给。",
+              notes: [
+                "短日不要变成暴走城市日。",
+                "检查脚底磨点，必要时调整袜子或鞋垫。",
+              ],
+            },
+            {
+              id: "d4",
+              date: "9/30",
+              title: "Melide → Arzua",
+              location: "Camino Frances Day 4",
+              category: "camino",
+              km: "14-15km",
+              trek: { distance: "约14.3km", ascent: "约300m", range: "海拔 380-520m", profile: [455, 390, 520, 420, 385] },
+              stamps: [
+                { name: "Melide 出发地", coord: [42.913, -8.014] },
+                { name: "Ribadiso", coord: [42.928, -8.13] },
+                { name: "Arzua 住宿点", coord: [42.928, -8.164] },
+              ],
+              center: [42.928, -8.164],
+              points: [[42.913, -8.014], [42.928, -8.164]],
+              tags: ["森林", "奶酪小镇", "轻松"],
+              text:
+                "继续保持轻量节奏。Arzua 是大站，住宿、餐饮和行李服务都比较成熟。",
+              notes: [
+                "这天适合把后两晚住宿再次确认。",
+                "Arzua 到 O Pedrouzo 段人流会更集中。",
+              ],
+            },
+            {
+              id: "d5",
+              date: "10/01",
+              title: "Arzua → O Pedrouzo",
+              location: "Camino Frances Day 5",
+              category: "camino",
+              km: "19-20km",
+              trek: { distance: "约19.3km", ascent: "约340m", range: "海拔 300-430m", profile: [385, 420, 330, 410, 290] },
+              stamps: [
+                { name: "Arzua 出发地", coord: [42.928, -8.164] },
+                { name: "A Rua / Salceda", coord: [42.904, -8.31] },
+                { name: "O Pedrouzo 住宿点", coord: [42.905, -8.363] },
+              ],
+              center: [42.905, -8.363],
+              points: [[42.928, -8.164], [42.905, -8.363]],
+              tags: ["进城前夜", "森林路", "补给多"],
+              text:
+                "进入 Santiago 前一晚。O Pedrouzo 是常规停靠，适合早睡，给最后一天留精神。",
+              notes: [
+                "住宿区可能分散，订房时看清位置。",
+                "准备好第二天领取 Compostela 的材料。",
+              ],
+            },
+            {
+              id: "d6",
+              date: "10/02",
+              title: "O Pedrouzo → Santiago",
+              location: "Camino Frances Day 6",
+              category: "camino",
+              km: "19-20km",
+              trek: { distance: "约19.8km", ascent: "约310m", range: "海拔 260-395m", profile: [290, 360, 395, 320, 260] },
+              stamps: [
+                { name: "O Pedrouzo 出发地", coord: [42.905, -8.363] },
+                { name: "Monte do Gozo", coord: [42.886, -8.493] },
+                { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+              ],
+              center: [42.8782, -8.5448],
+              points: [[42.905, -8.363], [42.8782, -8.5448]],
+              tags: ["抵达", "Compostela", "大教堂"],
+              text:
+                "最后一天进 Santiago。抵达后先处理 Compostela，再轻松晚餐庆祝。",
+              notes: [
+                "如果排队太长，可 10/03 上午再领证。",
+                "进城路段人多，保持自己的节奏就好。",
+              ],
+            },
+            {
+              id: "santiago",
+              date: "10/03",
+              title: "Santiago → Barcelona",
+              location: "Santiago / Barcelona",
+              category: "city",
+              km: "飞行",
+              center: [41.3874, 2.1686],
+              points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+              tags: ["转场", "直飞优先", "少折腾"],
+              text:
+                "上午补领证或看大教堂，下午/傍晚飞 Barcelona。",
+              notes: [
+                "Santiago 到 Barcelona 优先选直飞。",
+                "这天不要安排长距离陆路移动。",
+              ],
+            },
+            {
+              id: "barcelona-1",
+              date: "10/04",
+              title: "Barcelona 高迪日",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4036, 2.1744],
+              points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+              tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+              text:
+                "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+              notes: [
+                "提前订时段票，减少现场排队。",
+                "徒步后城市游别排太散，少换乘更舒服。",
+              ],
+            },
+            {
+              id: "barcelona-2",
+              date: "10/05",
+              title: "Park Guell + Gothic/Born",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4145, 2.1527],
+              points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+              tags: ["桂尔公园", "哥特区", "海边"],
+              text:
+                "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+              notes: [
+                "如果更想自然风景，可把这天改成 Montserrat。",
+                "10/06 离境前不要把退税和购物留到最后一刻。",
+              ],
+            },
+            {
+              id: "departure",
+              date: "10/06",
+              title: "Barcelona 离境",
+              location: "Barcelona Airport",
+              category: "city",
+              km: "返程",
+              center: [41.2974, 2.0833],
+              points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+              tags: ["离境", "机场预留", "缓冲"],
+              text:
+                "按返程航班时间预留机场交通和退税时间。若是晚班机，上午只做低风险补漏。",
+              notes: [
+                "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
+                "离境日不再安排跨城活动。",
+              ],
+            },
+          ],
+        },
+        ourense: {
+          eyebrow: "Sep 25 - Oct 06 / Ourense Camino Sanabres + Barcelona",
+          summary:
+            "安静、温泉感更强的 Sanabres 尾段。广州经 Madrid 入境后飞 Santiago Airport，再火车到 Ourense，从内陆走进 Santiago。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["5天", "Camino Sanabres"],
+            ["约110km", "Ourense 至 Santiago"],
+            ["SCQ", "首选落地机场"],
+          ],
+          defaultSelected: "d1",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/2010-Catedral_de_Santiago_de_Compostela-Galicia_%28Spain%29_3.jpg/960px-2010-Catedral_de_Santiago_de_Compostela-Galicia_%28Spain%29_3.jpg",
+              caption: "Ourense 版本从 Santiago Airport 转入内陆。图片：Wikimedia Commons",
+            },
+            d5: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Sanabres 尾段终点是 Santiago。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "从 Santiago 飞 Barcelona。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 高迪日。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日。图片：Wikimedia Commons",
+            },
+          },
+          items: [
+            {
+              id: "arrival",
+              date: "9/25",
+              title: "广州 → Madrid → Santiago",
+              location: "Guangzhou / Madrid / Santiago",
+              category: "city",
+              km: "交通日",
+              center: [42.8963, -8.4151],
+              points: [[40.4168, -3.7038], [42.8963, -8.4151], [42.3358, -7.8639]],
+              tags: ["CAN出发", "SCQ首选", "内陆线"],
+              text:
+                "Ourense 版本首选飞 Santiago Airport，再用火车到 Ourense。虽然不是机场最近的城市，但航班和铁路衔接最稳。",
+              notes: [
+                "首选：CAN → MAD → SCQ，再火车到 Ourense；备选：CAN → MAD 后直接高铁/火车去 Ourense。",
+                "如果国际段到得晚，住 Santiago 或 Madrid 一晚，第二天再进 Ourense。",
+                "这版比法国之路安静，住宿要更早确认。",
+              ],
+            },
+            {
+              id: "ourense",
+              date: "9/26",
+              title: "Ourense 温泉休整",
+              location: "Ourense",
+              category: "coast",
+              km: "轻松",
+              center: [42.3358, -7.8639],
+              points: [[42.3358, -7.8639]],
+              tags: ["温泉", "老城", "朝圣护照"],
+              text:
+                "把 Ourense 当作徒步前缓冲：泡温泉、取 Credencial、确认第一天补给和住宿。",
+              notes: [
+                "Ourense 起走约 100km+，是 Sanabres 尾段常见起点。",
+                "这版人少、更安静，但服务密度不如法国之路。",
+              ],
+            },
+            {
+              id: "d1",
+              date: "9/27",
+              title: "Ourense → Cea",
+              location: "Camino Sanabres Day 1",
+              category: "camino",
+              km: "21-23km",
+              trek: { distance: "约22.1km", ascent: "约560m", range: "海拔 130-540m", profile: [135, 320, 540, 420, 500] },
+              stamps: [
+                { name: "Ourense 老城/大教堂", coord: [42.3358, -7.8639] },
+                { name: "Cudeiro / 途中补给点", coord: [42.379, -7.886] },
+                { name: "Cea 住宿点", coord: [42.472, -7.987] },
+              ],
+              center: [42.472, -7.987],
+              points: [[42.3358, -7.8639], [42.472, -7.987]],
+              tags: ["上坡日", "安静", "盖章x2"],
+              text:
+                "第一天爬升明显，节奏要保守。Cea 是面包小镇，适合早到休整。",
+              notes: [
+                "从今天起每天至少盖两枚章更稳。",
+                "早上出城上坡不要冲，水和路餐带足。",
+              ],
+            },
+            {
+              id: "d2",
+              date: "9/28",
+              title: "Cea → Castro Dozon",
+              location: "Camino Sanabres Day 2",
+              category: "camino",
+              km: "19-20km",
+              trek: { distance: "约19.2km", ascent: "约460m", range: "海拔 500-780m", profile: [500, 640, 780, 700, 730] },
+              stamps: [
+                { name: "Cea 出发地", coord: [42.472, -7.987] },
+                { name: "Oseira 分岔/途中点", coord: [42.54, -7.96] },
+                { name: "Castro Dozon 住宿点", coord: [42.584, -8.049] },
+              ],
+              center: [42.584, -8.049],
+              points: [[42.472, -7.987], [42.584, -8.049]],
+              tags: ["修道院备选", "乡村", "住宿少"],
+              text:
+                "这天补给和住宿密度下降，建议按住宿位置决定是否绕 Oseira 修道院。",
+              notes: [
+                "Castro Dozon 附近选择有限，提前订比临场找稳。",
+                "如果绕 Oseira，距离和爬升都会增加。",
+              ],
+            },
+            {
+              id: "d3",
+              date: "9/29",
+              title: "Castro Dozon → Silleda",
+              location: "Camino Sanabres Day 3",
+              category: "camino",
+              km: "27-28km",
+              trek: { distance: "约27.3km", ascent: "约480m", range: "海拔 470-750m", profile: [730, 650, 520, 610, 470] },
+              stamps: [
+                { name: "Castro Dozon 出发地", coord: [42.584, -8.049] },
+                { name: "Lalin / A Laxe 途中点", coord: [42.66, -8.12] },
+                { name: "Silleda 市区", coord: [42.696, -8.247] },
+              ],
+              center: [42.696, -8.247],
+              points: [[42.584, -8.049], [42.696, -8.247]],
+              tags: ["长日", "补给规划", "中段硬"],
+              text:
+                "这是 Sanabres 版最硬的一天。距离长，建议早点出发，提前确认中途补给。",
+              notes: [
+                "不想走太硬的话，这条线可改 6 天，把长日拆开。",
+                "Silleda 住宿和餐饮比前一晚更稳。",
+              ],
+            },
+            {
+              id: "d4",
+              date: "9/30",
+              title: "Silleda → Ponte Ulla",
+              location: "Camino Sanabres Day 4",
+              category: "camino",
+              km: "20-21km",
+              trek: { distance: "约20.4km", ascent: "约360m", range: "海拔 80-480m", profile: [470, 420, 300, 180, 85] },
+              stamps: [
+                { name: "Silleda 出发地", coord: [42.696, -8.247] },
+                { name: "Bandeira / 途中补给点", coord: [42.732, -8.303] },
+                { name: "Ponte Ulla 住宿点", coord: [42.778, -8.392] },
+              ],
+              center: [42.778, -8.392],
+              points: [[42.696, -8.247], [42.778, -8.392]],
+              tags: ["下降", "河谷", "安静"],
+              text:
+                "从内陆高处逐渐下降到 Ulla 河谷。节奏比前一天舒服，但住宿仍要提前确认。",
+              notes: [
+                "Ponte Ulla 规模小，住宿位置要看清。",
+                "第二天进 Santiago，今晚把证件和章数检查好。",
+              ],
+            },
+            {
+              id: "d5",
+              date: "10/01",
+              title: "Ponte Ulla → Santiago",
+              location: "Camino Sanabres Day 5",
+              category: "camino",
+              km: "20-21km",
+              trek: { distance: "约20.7km", ascent: "约520m", range: "海拔 80-270m", profile: [85, 220, 260, 180, 260] },
+              stamps: [
+                { name: "Ponte Ulla 出发地", coord: [42.778, -8.392] },
+                { name: "Outeiro / 途中点", coord: [42.821, -8.444] },
+                { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+              ],
+              center: [42.8782, -8.5448],
+              points: [[42.778, -8.392], [42.8782, -8.5448]],
+              tags: ["抵达", "Compostela", "大教堂"],
+              text:
+                "从 Ulla 河谷走进 Santiago。比 10/02 抵达更从容，留出一天缓冲。",
+              notes: [
+                "抵达后可以当天领 Compostela，也可以 10/02 再处理。",
+                "这版有完整 Santiago 缓冲日，容错率高。",
+              ],
+            },
+            {
+              id: "santiago-rest",
+              date: "10/02",
+              title: "Santiago 缓冲日",
+              location: "Santiago de Compostela",
+              category: "city",
+              km: "休整",
+              center: [42.8782, -8.5448],
+              points: [[42.8782, -8.5448]],
+              tags: ["大教堂", "老城", "恢复"],
+              text:
+                "这天留给领证、洗衣、补觉和 Santiago 老城。Sanabres 版本需要这个缓冲来降低长日风险。",
+              notes: [
+                "如果途中某天需要拆段，这天也可以变成机动日。",
+                "晚上可以安排一顿正式晚餐庆祝完成。",
+              ],
+            },
+            {
+              id: "santiago",
+              date: "10/03",
+              title: "Santiago → Barcelona",
+              location: "Santiago / Barcelona",
+              category: "city",
+              km: "飞行",
+              center: [41.3874, 2.1686],
+              points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+              tags: ["转场", "直飞优先", "少折腾"],
+              text:
+                "从 Santiago 飞 Barcelona，避免长时间陆路转车。",
+              notes: [
+                "优先选白天或傍晚直飞。",
+                "抵达 Barcelona 后只安排晚餐和轻松散步。",
+              ],
+            },
+            {
+              id: "barcelona-1",
+              date: "10/04",
+              title: "Barcelona 高迪日",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4036, 2.1744],
+              points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+              tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+              text:
+                "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+              notes: [
+                "提前订时段票，减少现场排队。",
+                "徒步后城市游别排太散，少换乘更舒服。",
+              ],
+            },
+            {
+              id: "barcelona-2",
+              date: "10/05",
+              title: "Park Guell + Gothic/Born",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4145, 2.1527],
+              points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+              tags: ["桂尔公园", "哥特区", "海边"],
+              text:
+                "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+              notes: [
+                "如果更想自然风景，可把这天改成 Montserrat。",
+                "10/06 离境前不要把退税和购物留到最后一刻。",
+              ],
+            },
+            {
+              id: "departure",
+              date: "10/06",
+              title: "Barcelona 离境",
+              location: "Barcelona Airport",
+              category: "city",
+              km: "返程",
+              center: [41.2974, 2.0833],
+              points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+              tags: ["离境", "机场预留", "缓冲"],
+              text:
+                "按返程航班时间预留机场交通和退税时间。若是晚班机，上午只做低风险补漏。",
+              notes: [
+                "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
+                "离境日不再安排跨城活动。",
+              ],
+            },
+          ],
+        },
+        lugo: {
+          eyebrow: "Sep 25 - Oct 06 / Lugo Camino Primitivo + Barcelona",
+          summary:
+            "原始之路尾段，比法国之路更安静，也比 Sanabres 更有山地感。广州经 Madrid 后优先飞 A Coruna 或 Santiago，再转 Lugo 起走。",
+          stats: [
+            ["12天", "含抵达与离境"],
+            ["5天", "Camino Primitivo"],
+            ["约102km", "Lugo 至 Santiago"],
+            ["LCG/SCQ", "落地机场"],
+          ],
+          defaultSelected: "d1",
+          images: {
+            arrival: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "Lugo 版本从加利西亚机场转入内陆。图片：Wikimedia Commons",
+            },
+            d5: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "原始之路尾段终点是 Santiago。图片：Wikimedia Commons",
+            },
+            santiago: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Santiago_cathedral_2021.jpg/960px-Santiago_cathedral_2021.jpg",
+              caption: "从 Santiago 飞 Barcelona。图片：Wikimedia Commons",
+            },
+            "barcelona-1": {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 高迪日。图片：Wikimedia Commons",
+            },
+            departure: {
+              url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/960px-Sagrada_Familia_March_2015-10a.jpg",
+              caption: "Barcelona 离境日。图片：Wikimedia Commons",
+            },
+          },
+          items: [
+            {
+              id: "arrival",
+              date: "9/25",
+              title: "广州 → Madrid → A Coruna/Santiago",
+              location: "Guangzhou / Madrid / Lugo",
+              category: "city",
+              km: "交通日",
+              center: [43.0097, -7.5568],
+              points: [[40.4168, -3.7038], [43.3021, -8.3773], [43.0097, -7.5568]],
+              tags: ["CAN出发", "LCG或SCQ", "安静线"],
+              text:
+                "Lugo 没有机场。若追求落地机场距离，优先 A Coruna；若追求班期密度，Santiago 也很实用。",
+              notes: [
+                "首选：CAN → MAD → LCG，再转 Lugo；备选：CAN → MAD → SCQ，再转 Lugo。",
+                "LCG 和 SCQ 到 Lugo 的地面距离接近，实际买票时优先选衔接更顺的班期。",
+                "这版适合想避开法国之路人潮的人。",
+              ],
+            },
+            {
+              id: "lugo",
+              date: "9/26",
+              title: "Lugo 城墙休整",
+              location: "Lugo",
+              category: "coast",
+              km: "轻松",
+              center: [43.0097, -7.5568],
+              points: [[43.0097, -7.5568]],
+              tags: ["罗马城墙", "朝圣护照", "补给"],
+              text:
+                "Lugo 是原始之路最后 100km 的常见起点。用这天确认 Credencial、补给和第一晚住宿。",
+              notes: [
+                "Lugo 起走距离刚好卡在 100km+，章数要盖稳。",
+                "这版前半更安静，进入 Melide 后会并入法国之路。",
+              ],
+            },
+            {
+              id: "d1",
+              date: "9/27",
+              title: "Lugo → Ferreira",
+              location: "Camino Primitivo Day 1",
+              category: "camino",
+              km: "26-27km",
+              trek: { distance: "约26.5km", ascent: "约520m", range: "海拔 410-620m", profile: [465, 540, 610, 500, 430] },
+              stamps: [
+                { name: "Lugo 大教堂/老城", coord: [43.0097, -7.5568] },
+                { name: "San Roman da Retorta", coord: [42.997, -7.66] },
+                { name: "Ferreira 住宿点", coord: [42.963, -7.694] },
+              ],
+              center: [42.963, -7.694],
+              points: [[43.0097, -7.5568], [42.963, -7.694]],
+              tags: ["长日", "乡村", "盖章x2"],
+              text:
+                "第一天偏长，但整体安静。住宿点分散，前一晚务必确认位置和晚餐。",
+              notes: [
+                "从今天起每天至少盖两枚章更稳。",
+                "这天不适合临时找住宿。",
+              ],
+            },
+            {
+              id: "d2",
+              date: "9/28",
+              title: "Ferreira → Melide",
+              location: "Camino Primitivo Day 2",
+              category: "camino",
+              km: "20-21km",
+              trek: { distance: "约20.2km", ascent: "约420m", range: "海拔 400-620m", profile: [430, 590, 520, 610, 455] },
+              stamps: [
+                { name: "Ferreira 出发地", coord: [42.963, -7.694] },
+                { name: "As Seixas / 途中点", coord: [42.928, -7.82] },
+                { name: "Melide 市区", coord: [42.913, -8.014] },
+              ],
+              center: [42.913, -8.014],
+              points: [[42.963, -7.694], [42.913, -8.014]],
+              tags: ["并入法国之路", "补给变多", "章鱼"],
+              text:
+                "走到 Melide 后与法国之路汇合，服务密度明显提升。",
+              notes: [
+                "Melide 晚餐选择多，适合恢复。",
+                "后面人流会增多，住宿提前订更稳。",
+              ],
+            },
+            {
+              id: "d3",
+              date: "9/29",
+              title: "Melide → Arzua",
+              location: "Camino Primitivo Day 3",
+              category: "camino",
+              km: "14-15km",
+              trek: { distance: "约14.3km", ascent: "约300m", range: "海拔 380-520m", profile: [455, 390, 520, 420, 385] },
+              stamps: [
+                { name: "Melide 出发地", coord: [42.913, -8.014] },
+                { name: "Ribadiso", coord: [42.928, -8.13] },
+                { name: "Arzua 住宿点", coord: [42.928, -8.164] },
+              ],
+              center: [42.928, -8.164],
+              points: [[42.913, -8.014], [42.928, -8.164]],
+              tags: ["短日", "森林", "恢复"],
+              text:
+                "短日恢复，给前两天的长距离找回余量。",
+              notes: [
+                "不要因为短就临时加太多城市步行。",
+                "Arzua 是大站，补给和洗衣都方便。",
+              ],
+            },
+            {
+              id: "d4",
+              date: "9/30",
+              title: "Arzua → O Pedrouzo",
+              location: "Camino Primitivo Day 4",
+              category: "camino",
+              km: "19-20km",
+              trek: { distance: "约19.3km", ascent: "约340m", range: "海拔 300-430m", profile: [385, 420, 330, 410, 290] },
+              stamps: [
+                { name: "Arzua 出发地", coord: [42.928, -8.164] },
+                { name: "A Rua / Salceda", coord: [42.904, -8.31] },
+                { name: "O Pedrouzo 住宿点", coord: [42.905, -8.363] },
+              ],
+              center: [42.905, -8.363],
+              points: [[42.928, -8.164], [42.905, -8.363]],
+              tags: ["进城前夜", "森林路", "补给多"],
+              text:
+                "进入 Santiago 前一晚，服务成熟但人也更多。保持轻松节奏。",
+              notes: [
+                "住宿区可能分散，订房时看清位置。",
+                "准备好第二天领取 Compostela 的材料。",
+              ],
+            },
+            {
+              id: "d5",
+              date: "10/01",
+              title: "O Pedrouzo → Santiago",
+              location: "Camino Primitivo Day 5",
+              category: "camino",
+              km: "19-20km",
+              trek: { distance: "约19.8km", ascent: "约310m", range: "海拔 260-395m", profile: [290, 360, 395, 320, 260] },
+              stamps: [
+                { name: "O Pedrouzo 出发地", coord: [42.905, -8.363] },
+                { name: "Monte do Gozo", coord: [42.886, -8.493] },
+                { name: "Santiago 朝圣者办公室", coord: [42.8805, -8.5454] },
+              ],
+              center: [42.8782, -8.5448],
+              points: [[42.905, -8.363], [42.8782, -8.5448]],
+              tags: ["抵达", "Compostela", "大教堂"],
+              text:
+                "10/01 抵达 Santiago，留出完整缓冲日给领证、恢复和老城。",
+              notes: [
+                "如果排队太长，可 10/02 上午再领证。",
+                "这版有 10/02 机动日，容错率不错。",
+              ],
+            },
+            {
+              id: "santiago-rest",
+              date: "10/02",
+              title: "Santiago 缓冲日",
+              location: "Santiago de Compostela",
+              category: "city",
+              km: "休整",
+              center: [42.8782, -8.5448],
+              points: [[42.8782, -8.5448]],
+              tags: ["大教堂", "老城", "恢复"],
+              text:
+                "这天专门留给领证、洗衣、补觉和 Santiago 老城。",
+              notes: [
+                "如果第一天 Lugo → Ferreira 太硬，也可以用这天换成路上拆段。",
+                "晚上可以安排一顿正式晚餐庆祝完成。",
+              ],
+            },
+            {
+              id: "santiago",
+              date: "10/03",
+              title: "Santiago → Barcelona",
+              location: "Santiago / Barcelona",
+              category: "city",
+              km: "飞行",
+              center: [41.3874, 2.1686],
+              points: [[42.8782, -8.5448], [41.3874, 2.1686]],
+              tags: ["转场", "直飞优先", "少折腾"],
+              text:
+                "从 Santiago 飞 Barcelona，避免长时间陆路转车。",
+              notes: [
+                "优先选白天或傍晚直飞。",
+                "抵达 Barcelona 后只安排晚餐和轻松散步。",
+              ],
+            },
+            {
+              id: "barcelona-1",
+              date: "10/04",
+              title: "Barcelona 高迪日",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4036, 2.1744],
+              points: [[41.4036, 2.1744], [41.3917, 2.1649], [41.3954, 2.1619]],
+              tags: ["圣家堂", "Casa Batllo", "La Pedrera"],
+              text:
+                "把需要预约的高迪建筑集中处理。圣家堂建议放上午，Casa Batllo 和 La Pedrera 放下午。",
+              notes: [
+                "提前订时段票，减少现场排队。",
+                "徒步后城市游别排太散，少换乘更舒服。",
+              ],
+            },
+            {
+              id: "barcelona-2",
+              date: "10/05",
+              title: "Park Guell + Gothic/Born",
+              location: "Barcelona",
+              category: "city",
+              km: "城市步行",
+              center: [41.4145, 2.1527],
+              points: [[41.4145, 2.1527], [41.3839, 2.1763], [41.384, 2.1814]],
+              tags: ["桂尔公园", "哥特区", "海边"],
+              text:
+                "上午去桂尔公园，下午回到 Gothic Quarter 和 Born，傍晚可走到 Barceloneta 海边。",
+              notes: [
+                "如果更想自然风景，可把这天改成 Montserrat。",
+                "10/06 离境前不要把退税和购物留到最后一刻。",
+              ],
+            },
+            {
+              id: "departure",
+              date: "10/06",
+              title: "Barcelona 离境",
+              location: "Barcelona Airport",
+              category: "city",
+              km: "返程",
+              center: [41.2974, 2.0833],
+              points: [[41.3874, 2.1686], [41.2974, 2.0833]],
+              tags: ["离境", "机场预留", "缓冲"],
+              text:
+                "按返程航班时间预留机场交通和退税时间。若是晚班机，上午只做低风险补漏。",
+              notes: [
+                "Barcelona 市区到机场按 45-75 分钟预留更舒服。",
+                "离境日不再安排跨城活动。",
               ],
             },
           ],
