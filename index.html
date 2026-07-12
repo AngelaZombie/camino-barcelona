@@ -3,11 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Camino Routes + Barcelona Itinerary Map</title>
+    <title>Camino 朝圣之路行程地图</title>
+    <meta name="description" content="朝圣之路与 Barcelona 每日行程、徒步强度和盖章点地图。" />
+    <meta name="theme-color" content="#eef2ed" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
     <link
@@ -18,16 +20,25 @@
     <link rel="icon" href="data:," />
     <style>
       :root {
-        --paper: #f7f3ea;
-        --paper-2: #ede6d8;
-        --ink: #1b2624;
-        --muted: #66736f;
-        --line: rgba(27, 38, 36, 0.16);
-        --coast: #0f6b7a;
-        --camino: #c65832;
-        --barcelona: #8f5b25;
+        --paper: #f4f1e9;
+        --paper-2: #e9e3d7;
+        --ink: #172321;
+        --muted: #64716d;
+        --line: rgba(23, 35, 33, 0.12);
+        --line-soft: rgba(23, 35, 33, 0.08);
+        --coast: #126b72;
+        --coast-soft: rgba(18, 107, 114, 0.09);
+        --camino: #b94f2e;
+        --camino-soft: #f4e5dc;
+        --barcelona: #80602d;
         --white: #fffdf8;
-        --shadow: 0 22px 60px rgba(31, 42, 39, 0.14);
+        --panel: rgba(255, 253, 248, 0.96);
+        --surface-soft: rgba(238, 233, 222, 0.58);
+        --shadow: 0 26px 74px rgba(38, 52, 48, 0.14), 0 3px 12px rgba(38, 52, 48, 0.06);
+        --shadow-soft: 0 10px 26px rgba(38, 52, 48, 0.09);
+        --radius-panel: 20px;
+        --radius-card: 12px;
+        --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
         --safe-top: env(safe-area-inset-top, 0px);
         --safe-bottom: env(safe-area-inset-bottom, 0px);
       }
@@ -49,11 +60,29 @@
         background: var(--paper);
         color: var(--ink);
         font-family: "Source Sans 3", "PingFang SC", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       button,
       select {
         font: inherit;
+      }
+
+      button {
+        -webkit-tap-highlight-color: transparent;
       }
 
       .shell {
@@ -81,7 +110,11 @@
         position: absolute;
         inset: 0;
         z-index: 1;
-        background: #dbe8e3;
+        background: #dce9e5;
+      }
+
+      .leaflet-tile-pane {
+        filter: saturate(0.66) contrast(0.9) brightness(1.07);
       }
 
       .panel {
@@ -92,14 +125,15 @@
         z-index: 2;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        gap: 14px;
-        padding: 18px 14px 14px;
+        gap: 12px;
+        padding: 20px 14px 14px;
         max-height: min(64dvh, calc(100dvh - 132px - var(--safe-top)));
         border: 1px solid var(--line);
-        border-radius: 12px 12px 8px 8px;
-        background: rgba(255, 253, 248, 0.94);
+        border-radius: var(--radius-panel) var(--radius-panel) 15px 15px;
+        background: var(--panel);
         box-shadow: var(--shadow);
-        backdrop-filter: blur(12px);
+        backdrop-filter: blur(20px) saturate(1.08);
+        -webkit-backdrop-filter: blur(20px) saturate(1.08);
         overflow: hidden;
       }
 
@@ -109,7 +143,7 @@
         left: 50%;
         z-index: 2;
         width: 88px;
-        height: 18px;
+        height: 28px;
         padding: 0;
         border: 0;
         background: transparent;
@@ -119,12 +153,12 @@
 
       .panel-toggle::before {
         position: absolute;
-        top: 7px;
+        top: 9px;
         left: 50%;
         width: 44px;
         height: 4px;
         border-radius: 999px;
-        background: rgba(27, 38, 36, 0.24);
+        background: rgba(23, 35, 33, 0.22);
         content: "";
         transform: translateX(-50%);
       }
@@ -140,34 +174,106 @@
         left: 14px;
         z-index: 3;
         width: min(340px, calc(100vw - 28px));
+        padding: 10px 12px 11px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(20px) saturate(1.08);
+        -webkit-backdrop-filter: blur(20px) saturate(1.08);
+      }
+
+      .route-control__eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 3px;
+        color: var(--coast);
+        font-size: 0.67rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .route-control__meta {
+        overflow: hidden;
+        color: var(--muted);
+        font-weight: 700;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+      }
+
+      .route-select-wrap {
+        position: relative;
+      }
+
+      .route-select-wrap::after {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+        content: "";
+        pointer-events: none;
+        transform: translateY(-70%) rotate(45deg);
       }
 
       .route-control select {
-        min-height: 44px;
+        min-height: 34px;
         width: 100%;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.96);
-        box-shadow: var(--shadow);
+        border: 0;
+        border-radius: 6px;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+        box-shadow: none;
         color: var(--ink);
         cursor: pointer;
         font-weight: 800;
-        padding: 0 12px;
+        padding: 0 36px 0 0;
         font-size: 1rem;
-        backdrop-filter: blur(12px);
+        letter-spacing: 0;
+        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .route-control select:hover {
+        color: var(--coast);
+      }
+
+      .route-control select:focus-visible {
+        outline: 2px solid var(--coast);
+        outline-offset: 3px;
+        box-shadow: none;
       }
 
       .date-rail {
         display: grid;
         grid-auto-flow: column;
-        grid-auto-columns: minmax(68px, 1fr);
+        grid-auto-columns: minmax(70px, 1fr);
         gap: 8px;
         overflow-x: auto;
         overflow-y: hidden;
-        padding: 2px 2px 10px;
+        padding: 2px 1px 11px;
         border-bottom: 1px solid var(--line);
+        scroll-padding-inline: 1px;
         scroll-snap-type: x proximity;
+        scrollbar-color: rgba(23, 35, 33, 0.18) transparent;
         scrollbar-width: thin;
+      }
+
+      .date-rail::-webkit-scrollbar {
+        height: 4px;
+      }
+
+      .date-rail::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(23, 35, 33, 0.18);
       }
 
       .day-list {
@@ -179,21 +285,23 @@
       .date-button {
         min-height: 48px;
         padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 253, 248, 0.78);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius-card);
+        background: rgba(238, 233, 222, 0.42);
         color: var(--muted);
         cursor: pointer;
-        font-weight: 900;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
         scroll-snap-align: start;
-        transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+        transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
       }
 
       .date-button.active {
-        border-color: rgba(198, 88, 50, 0.44);
-        background: #fff7ec;
-        color: var(--camino);
+        border-color: var(--ink);
+        background: var(--ink);
+        box-shadow: 0 7px 16px rgba(23, 35, 33, 0.15);
+        color: var(--white);
       }
 
       .date-button:focus-visible {
@@ -203,15 +311,22 @@
 
       @media (hover: hover) and (pointer: fine) {
         .date-button:hover {
-          border-color: rgba(198, 88, 50, 0.3);
-          background: rgba(255, 247, 236, 0.72);
+          border-color: rgba(185, 79, 46, 0.25);
+          background: var(--camino-soft);
           color: var(--camino);
           transform: translateY(-1px);
+        }
+
+        .date-button.active:hover {
+          border-color: var(--ink);
+          background: var(--ink);
+          color: var(--white);
         }
       }
 
       .date-button.active:focus-visible {
-        outline: none;
+        outline: 2px solid var(--coast);
+        outline-offset: 2px;
       }
 
       .day-date {
@@ -243,13 +358,72 @@
       }
 
       .detail {
-        display: grid;
-        align-content: start;
-        gap: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
         min-height: 0;
         overflow: auto;
-        padding-right: 4px;
+        padding: 2px 5px 6px 1px;
+        scrollbar-color: rgba(23, 35, 33, 0.18) transparent;
+        scrollbar-width: thin;
         -webkit-overflow-scrolling: touch;
+      }
+
+      .detail::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .detail::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(23, 35, 33, 0.18);
+      }
+
+      .detail > * {
+        flex: 0 0 auto;
+        animation: detail-enter 180ms var(--ease-out) both;
+      }
+
+      @keyframes detail-enter {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .detail-header {
+        display: grid;
+        gap: 5px;
+        padding: 1px 1px 0;
+      }
+
+      .detail-eyebrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .detail-date {
+        color: var(--camino);
+        font-size: 0.75rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.08em;
+      }
+
+      .detail-location {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .detail-figure {
@@ -259,42 +433,267 @@
       .detail-figure img {
         display: block;
         width: 100%;
-        aspect-ratio: 21 / 10;
+        aspect-ratio: 16 / 7;
         object-fit: cover;
-        border: 1px solid var(--line);
-        border-radius: 8px;
+        border: 0;
+        border-radius: var(--radius-card);
         background: var(--paper-2);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .detail-figure figcaption {
+        margin-top: 7px;
+        padding: 0 2px;
+        color: var(--muted);
+        font-size: 0.74rem;
+        line-height: 1.4;
       }
 
       .detail h2 {
         margin: 0;
-        font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(1.25rem, 5vw, 2.05rem);
-        line-height: 1.06;
+        font-family: "Fraunces", "Songti SC", STSong, "Noto Serif SC", Georgia, serif;
+        font-size: 1.62rem;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
       }
 
       .detail p {
         margin: 0;
         color: var(--muted);
-        font-size: 1rem;
+        font-size: 0.96rem;
+        line-height: 1.55;
+      }
+
+      .detail-summary {
+        padding: 0 1px;
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 1px;
+      }
+
+      .tag-list span {
+        display: inline-flex;
+        min-height: 26px;
+        align-items: center;
+        padding: 4px 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, 0.56);
+        color: var(--ink);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .flight-card {
+        display: grid;
+        height: fit-content;
+        border: 1px solid rgba(18, 107, 114, 0.13);
+        border-radius: var(--radius-card);
+        background: rgba(229, 239, 236, 0.72);
+        overflow: hidden;
+      }
+
+      .flight-toggle {
+        display: block;
+        width: 100%;
+        padding: 11px 12px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .flight-toggle:hover {
+        background: rgba(255, 253, 248, 0.32);
+      }
+
+      .flight-toggle:focus-visible {
+        outline: 2px solid var(--coast);
+        outline-offset: -3px;
+        border-radius: var(--radius-card);
+      }
+
+      .flight-summary {
+        display: inline-flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        vertical-align: middle;
+      }
+
+      .flight-summary__title {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .flight-summary__title small {
+        color: var(--coast);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .flight-summary__title b {
+        overflow: hidden;
+        font-size: 0.9rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .flight-route {
+        display: grid;
+        gap: 2px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-align: right;
+      }
+
+      .flight-route small {
+        color: var(--coast);
+        font-size: 0.68rem;
+        font-weight: 800;
+      }
+
+      .flight-body {
+        display: grid;
+        gap: 11px;
+        padding: 12px;
+        border-top: 1px solid rgba(18, 107, 114, 0.1);
+        background: rgba(255, 253, 248, 0.48);
+      }
+
+      .flight-body[hidden] {
+        display: none;
+      }
+
+      .flight-body > p {
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .flight-legs {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .flight-leg {
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid rgba(23, 35, 33, 0.09);
+      }
+
+      .flight-leg:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .flight-leg time {
+        color: var(--camino);
+        font-family: "Fraunces", "Source Sans 3", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .flight-leg div {
+        display: grid;
+        gap: 2px;
+      }
+
+      .flight-leg strong {
+        color: var(--ink);
+        font-size: 0.84rem;
+      }
+
+      .flight-leg span {
+        color: var(--muted);
+        font-size: 0.8rem;
         line-height: 1.42;
+      }
+
+      .flight-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .flight-actions a {
+        display: inline-grid;
+        min-height: 38px;
+        place-items: center;
+        padding: 7px 8px;
+        border: 1px solid rgba(18, 107, 114, 0.18);
+        border-radius: 9px;
+        background: rgba(255, 253, 248, 0.82);
+        color: var(--coast);
+        font-size: 0.75rem;
+        font-weight: 800;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+      }
+
+      .flight-actions a:hover {
+        border-color: rgba(18, 107, 114, 0.36);
+        background: var(--white);
+        transform: translateY(-1px);
+      }
+
+      .flight-actions a:focus-visible {
+        outline: 2px solid var(--coast);
+        outline-offset: 2px;
+      }
+
+      .flight-disclaimer {
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.45;
       }
 
       .trek-card {
         display: grid;
-        gap: 8px;
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(237, 230, 216, 0.42);
+        gap: 11px;
+        padding: 13px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius-card);
+        background: var(--surface-soft);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .card-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-heading b {
+        color: var(--ink);
+        font-size: 0.82rem;
       }
 
       .stamp-card {
         display: grid;
-        gap: 8px;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        gap: 10px;
+        padding: 13px;
+        border: 1px solid rgba(18, 107, 114, 0.1);
+        border-radius: var(--radius-card);
+        background: var(--coast-soft);
       }
 
       .stamp-head {
@@ -306,19 +705,19 @@
 
       .stamp-head b {
         color: var(--ink);
-        font-size: 0.95rem;
+        font-size: 0.92rem;
       }
 
       .stamp-head span {
         color: var(--coast);
         font-size: 0.82rem;
-        font-weight: 900;
+        font-weight: 800;
       }
 
       .stamp-intro {
         margin: 0;
         color: var(--muted);
-        font-size: 0.96rem;
+        font-size: 0.91rem;
         line-height: 1.42;
       }
 
@@ -333,11 +732,11 @@
       .stamp-button {
         display: grid;
         width: 100%;
-        min-height: 42px;
+        min-height: 44px;
         grid-template-columns: auto 1fr;
         gap: 8px;
         align-items: start;
-        padding: 7px 0;
+        padding: 8px 0;
         border: 0;
         border-bottom: 1px solid rgba(24, 40, 36, 0.12);
         background: transparent;
@@ -346,6 +745,11 @@
         line-height: 1.32;
         text-align: left;
         cursor: pointer;
+        transition: color 180ms ease, transform 180ms ease;
+      }
+
+      .stamp-button:active {
+        transform: translateY(1px);
       }
 
       .stamp-list li:last-child .stamp-button {
@@ -360,7 +764,7 @@
       .stamp-button:focus-visible {
         outline: 2px solid var(--coast);
         outline-offset: 2px;
-        border-radius: 4px;
+        border-radius: 8px;
       }
 
       .stamp-button em {
@@ -373,12 +777,12 @@
         color: var(--white);
         font-style: normal;
         font-size: 0.72rem;
-        font-weight: 900;
+        font-weight: 800;
       }
 
       .stamp-button span {
         color: var(--ink);
-        font-weight: 800;
+        font-weight: 700;
       }
 
       .stamp-button small {
@@ -390,34 +794,46 @@
       }
 
       .trek-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 10px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
         color: var(--muted);
-        font-size: 0.92rem;
-        line-height: 1.35;
+        font-size: 0.78rem;
+        line-height: 1.2;
       }
 
       .trek-metric {
-        display: inline;
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+        padding: 0 9px;
+        border-left: 1px solid var(--line);
+      }
+
+      .trek-metric:first-child {
+        padding-left: 0;
+        border-left: 0;
       }
 
       .trek-metric b {
         color: var(--ink);
-        font-family: inherit;
-        font-size: inherit;
-        font-weight: 900;
+        font-family: "Fraunces", "Source Sans 3", sans-serif;
+        font-size: 0.98rem;
+        font-weight: 700;
+        line-height: 1.1;
+        white-space: nowrap;
       }
 
       .trek-metric span {
         color: var(--muted);
         font-size: inherit;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .elevation {
         display: grid;
         gap: 4px;
+        padding-top: 2px;
       }
 
       .elevation svg {
@@ -427,9 +843,25 @@
         height: auto;
       }
 
+      .notes-block {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 12px 13px;
+        border-left: 2px solid rgba(185, 79, 46, 0.32);
+        border-radius: 0 var(--radius-card) var(--radius-card) 0;
+        background: rgba(255, 253, 248, 0.46);
+      }
+
+      .notes-title {
+        margin: 0;
+        color: var(--ink);
+        font-size: 0.82rem;
+      }
+
       .notes {
         display: grid;
-        gap: 6px;
+        gap: 7px;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -437,35 +869,55 @@
 
       .notes li {
         position: relative;
-        padding-left: 18px;
+        padding-left: 13px;
         color: var(--muted);
-        line-height: 1.38;
+        font-size: 0.92rem;
+        line-height: 1.46;
       }
 
       .notes li::before {
         position: absolute;
         left: 0;
         top: 0.55em;
-        width: 7px;
-        height: 7px;
+        width: 4px;
+        height: 4px;
         border-radius: 50%;
-        background: var(--camino);
+        background: rgba(185, 79, 46, 0.78);
         content: "";
       }
 
       .leaflet-control-attribution {
+        border-radius: 7px 0 0 0;
+        background: rgba(255, 253, 248, 0.78) !important;
         font-size: 10px;
+      }
+
+      .leaflet-bar {
+        border: 0 !important;
+        border-radius: 10px !important;
+        box-shadow: var(--shadow-soft) !important;
+        overflow: hidden;
+      }
+
+      .leaflet-bar a,
+      .leaflet-bar a:hover {
+        width: 36px !important;
+        height: 36px !important;
+        border-bottom-color: var(--line) !important;
+        background: rgba(255, 253, 248, 0.94) !important;
+        color: var(--ink) !important;
+        line-height: 36px !important;
       }
 
       .map-marker {
         display: grid;
-        width: 46px;
-        height: 30px;
+        width: 43px;
+        height: 28px;
         place-items: center;
         border: 2px solid var(--white);
         border-radius: 999px;
         background: var(--camino);
-        box-shadow: 0 8px 24px rgba(31, 42, 39, 0.24);
+        box-shadow: 0 7px 18px rgba(38, 52, 48, 0.22);
         color: var(--white);
         font-size: 0.72rem;
         font-weight: 900;
@@ -481,8 +933,8 @@
       }
 
       .map-marker.selected {
-        transform: translate(var(--marker-x, 0), var(--marker-y, 0)) scale(1.16);
-        box-shadow: 0 0 0 8px rgba(198, 88, 50, 0.16), 0 14px 26px rgba(31, 42, 39, 0.28);
+        transform: translate(var(--marker-x, 0), var(--marker-y, 0)) scale(1.12);
+        box-shadow: 0 0 0 6px rgba(185, 79, 46, 0.15), 0 12px 24px rgba(38, 52, 48, 0.26);
       }
 
       .stamp-map-marker {
@@ -507,14 +959,14 @@
 
       @media (min-width: 760px) {
         .panel {
-          top: 22px;
-          right: 22px;
-          bottom: 22px;
+          top: 18px;
+          right: 18px;
+          bottom: 18px;
           left: auto;
-          width: min(430px, calc(100vw - 44px));
+          width: min(440px, calc(100vw - 36px));
           max-height: none;
-          padding: 14px;
-          border-radius: 8px;
+          padding: 16px;
+          border-radius: var(--radius-panel);
         }
 
         .panel-toggle {
@@ -522,31 +974,33 @@
         }
 
         .route-control {
-          top: 22px;
-          left: 22px;
-          width: 360px;
-          padding: 10px;
+          top: 18px;
+          left: 18px;
+          width: 330px;
+        }
+
+        .detail h2 {
+          font-size: 1.9rem;
         }
 
         .detail-figure img {
-          aspect-ratio: 16 / 9;
+          aspect-ratio: 16 / 7;
         }
-
       }
 
-      @media (max-height: 720px) and (max-width: 759px) {
+      @media (min-width: 760px) and (max-width: 899px) {
         .route-control {
-          width: min(260px, calc(100vw - 28px));
+          width: 260px;
         }
 
         .panel {
-          max-height: min(60dvh, calc(100dvh - 88px - var(--safe-top)));
+          width: min(420px, calc(100vw - 36px));
         }
-
       }
 
       @media (max-width: 759px) {
         .panel {
+          max-height: min(58dvh, calc(100dvh - 146px - var(--safe-top)));
           transition: max-height 220ms ease, padding 220ms ease, gap 220ms ease;
         }
 
@@ -554,7 +1008,7 @@
           grid-template-rows: auto;
           gap: 0;
           padding: 18px 10px 10px;
-          max-height: calc(78px + var(--safe-bottom));
+          max-height: calc(82px + var(--safe-bottom));
         }
 
         .panel.is-collapsed .date-rail {
@@ -565,16 +1019,26 @@
         .panel.is-collapsed .panel-toggle {
           top: auto;
           bottom: 1px;
-          height: 16px;
+          height: 18px;
         }
 
         .panel.is-collapsed .panel-toggle::before {
-          top: 7px;
+          top: 8px;
           background: rgba(27, 38, 36, 0.34);
         }
 
         .panel.is-collapsed .detail {
           display: none;
+        }
+      }
+
+      @media (max-height: 720px) and (max-width: 759px) {
+        .route-control {
+          width: min(260px, calc(100vw - 28px));
+        }
+
+        .panel {
+          max-height: min(56dvh, calc(100dvh - 106px - var(--safe-top)));
         }
       }
 
@@ -584,7 +1048,7 @@
         }
 
         .panel {
-          width: 460px;
+          width: 458px;
         }
       }
 
@@ -592,6 +1056,7 @@
         *,
         *::before,
         *::after {
+          animation: none !important;
           scroll-behavior: auto !important;
           transition: none !important;
         }
@@ -602,16 +1067,23 @@
     <div class="shell">
       <main>
         <section class="map-wrap" aria-label="行程地图">
+          <h1 class="sr-only">Camino 朝圣之路与 Barcelona 行程地图</h1>
           <div id="map"></div>
           <div class="route-control">
-            <select id="routeSelect" aria-label="切换路线版本">
-              <option value="vigo">版本1：Vigo 海岸起步</option>
-              <option value="tui">版本2：Tui 葡萄牙中线</option>
-              <option value="ferrol">版本3：Ferrol 英国之路</option>
-              <option value="sarria">版本4：Sarria 法国之路</option>
-              <option value="ourense">版本5：Ourense Sanabres</option>
-              <option value="lugo">版本6：Lugo 原始之路尾段</option>
-            </select>
+            <div class="route-control__eyebrow" aria-hidden="true">
+              <span id="routeOrdinal">路线 01</span>
+              <span class="route-control__meta" id="routeMeta">5 天徒步 · 约 100km</span>
+            </div>
+            <div class="route-select-wrap">
+              <select id="routeSelect" aria-label="切换路线版本">
+                <option value="vigo">Vigo 海岸起步</option>
+                <option value="tui">Tui 葡萄牙中线</option>
+                <option value="ferrol">Ferrol 英国之路</option>
+                <option value="sarria">Sarria 法国之路</option>
+                <option value="ourense">Ourense Sanabres</option>
+                <option value="lugo">Lugo 原始之路尾段</option>
+              </select>
+            </div>
           </div>
           <aside class="panel" aria-label="每日详情">
             <button class="panel-toggle" type="button" aria-label="收起详情面板" aria-expanded="true"></button>
@@ -2358,10 +2830,104 @@
         },
       };
 
+      const flightPlans = {
+        vigo: {
+          gateway: "VGO · Vigo Airport",
+          route: "CAN → MAD → VGO",
+          intro: "落地后就在起点城市，地面转移最少。优先查广州至 Vigo 的联程票；若需要分开出票，默认在 Madrid 过夜，不把国际段和国内段压得太紧。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → VGO",
+            note: "优先 CAN → MAD 直飞后接 Iberia / Air Europa 国内段；同票且行李直挂才考虑当晚衔接，分票则次日飞 VGO。",
+            origin: "CAN",
+            destination: "VGO",
+          },
+        },
+        tui: {
+          gateway: "VGO · Vigo Airport",
+          route: "CAN → MAD → VGO → Tui",
+          intro: "Tui 距 Vigo Airport 更近，没必要为了机场规模绕去 Santiago 或 A Coruña。晚到先住 Vigo，第二天再用短途交通到 Tui。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → VGO",
+            note: "航班策略与 Vigo 版相同：优先联程到 VGO；分票默认 Madrid 过夜，并把 Vigo → Tui 留到 9/26。",
+            origin: "CAN",
+            destination: "VGO",
+          },
+        },
+        ferrol: {
+          gateway: "LCG · A Coruña Airport",
+          route: "CAN → MAD → LCG → Ferrol",
+          intro: "A Coruña Airport 是 Ferrol 版最顺的落点。若夜间抵达，提前订接送或住 A Coruña；SCQ 只在班期或票价明显更好时作为备选。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → LCG",
+            note: "优先同票衔接 Iberia / Air Europa 的 MAD → LCG；若分票，Madrid 过夜后次日飞更稳。",
+            origin: "CAN",
+            destination: "LCG",
+          },
+        },
+        sarria: {
+          gateway: "SCQ · Santiago Airport",
+          route: "CAN → MAD → SCQ → Lugo → Sarria",
+          intro: "SCQ 的航班选择和后续交通更稳。落地后可搭机场直达 Lugo 的巴士，再换乘到 Sarria；晚到则住 Santiago 或 Lugo。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → SCQ",
+            note: "优先查到 SCQ 的联程票；把 SCQ → Lugo → Sarria 作为地面段，不建议为了少一次换乘改飞更远机场。",
+            origin: "CAN",
+            destination: "SCQ",
+          },
+        },
+        ourense: {
+          gateway: "MAD · 接高速铁路",
+          route: "CAN → MAD → Ourense",
+          intro: "从 Madrid 入境时不必再加一段国内航班，改乘 Madrid → Ourense 高速铁路通常更干净。若联程票落 SCQ，再经 Santiago 换 Avant。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → Ourense",
+            note: "优先 CAN → MAD 直飞或受保护联程，随后接高速铁路；VGO 只在票价或班期明显更好时作为备选。",
+            origin: "CAN",
+            destination: "MAD",
+          },
+        },
+        lugo: {
+          gateway: "SCQ · Santiago Airport",
+          route: "CAN → MAD → SCQ → Lugo",
+          intro: "SCQ 有机场直达 Lugo 的 Monbus，落地后的链路最简单。LCG 需要先转到 A Coruña 市区再换车，只作为备选。",
+          outbound: {
+            date: "9/25",
+            route: "CAN → MAD → SCQ",
+            note: "优先查到 SCQ 的联程票，随后直接搭机场巴士去 Lugo；若晚班抵达，先住 Santiago 再转。",
+            origin: "CAN",
+            destination: "SCQ",
+          },
+        },
+      };
+
+      const commonFlightLegs = [
+        {
+          date: "10/03",
+          route: "SCQ → BCN",
+          note: "优先 Vueling / Ryanair 直飞；周六班次可能偏晚，订票时同时检查抵达时间和托运行李。",
+        },
+        {
+          date: "10/06",
+          route: "BCN → MAD → CAN",
+          note: "BCN → CAN 没有直飞，优先同一票号经 Madrid 转机；再比较 Istanbul、Doha、Dubai、Beijing 或 Hong Kong 的一次转机方案。",
+        },
+      ];
+
       const categoryClass = {
         camino: "camino",
         coast: "coast",
         city: "city",
+      };
+
+      const categoryLabel = {
+        camino: "Camino 徒步",
+        coast: "海岸休整",
+        city: "城市与交通",
       };
 
       const map = L.map("map", {
@@ -2385,6 +2951,7 @@
       let selectedId = "d1";
       let panelCollapsed = false;
       const mobilePanelQuery = window.matchMedia("(max-width: 759px)");
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       function currentRoute() {
         return routes[activeRoute];
@@ -2395,7 +2962,13 @@
       }
 
       function renderRouteHeader() {
+        const route = currentRoute();
+        const routeIndex = Object.keys(routes).indexOf(activeRoute) + 1;
+        const walkingDays = route.stats?.[1]?.[0] || `${route.items.filter((item) => item.category === "camino").length}天`;
+        const distance = route.stats?.[2]?.[0] || "每日行程";
         document.querySelector("#routeSelect").value = activeRoute;
+        document.querySelector("#routeOrdinal").textContent = `路线 ${String(routeIndex).padStart(2, "0")}`;
+        document.querySelector("#routeMeta").textContent = `${walkingDays}徒步 · ${distance}`;
       }
 
       function routeColor(item) {
@@ -2420,8 +2993,8 @@
         return L.divIcon({
           className: "",
           html: `<span class="map-marker ${categoryClass[item.category]} ${item.id === selectedId ? "selected" : ""}" style="--marker-x: ${offsetX}px; --marker-y: ${offsetY}px;">${label}</span>`,
-          iconSize: [46, 30],
-          iconAnchor: [23, 15],
+          iconSize: [44, 28],
+          iconAnchor: [22, 14],
         });
       }
 
@@ -2477,9 +3050,10 @@
           button.className = `date-button ${item.id === selectedId ? "active" : ""}`;
           button.textContent = item.date;
           button.setAttribute("aria-label", `${item.date} ${item.title}`);
+          button.setAttribute("aria-pressed", String(item.id === selectedId));
+          if (item.id === selectedId) button.setAttribute("aria-current", "date");
           button.addEventListener("click", () => {
             selectDay(item.id, true);
-            button.blur();
           });
           list.appendChild(button);
         });
@@ -2506,14 +3080,14 @@
         return `
           <div class="elevation">
             <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="简化海拔剖面图">
-              <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="rgba(27,38,36,.22)" stroke-width="1" />
-              <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="rgba(27,38,36,.16)" stroke-width="1" />
-              <polygon points="${area}" fill="rgba(198,88,50,.14)" />
-              <polyline points="${points}" fill="none" stroke="#c65832" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-              <text x="${pad}" y="${height - 4}" fill="#66736f" font-size="10">起点</text>
-              <text x="${width - pad - 26}" y="${height - 4}" fill="#66736f" font-size="10">终点</text>
-              <text x="${pad}" y="${pad - 5}" fill="#66736f" font-size="10">${max}m</text>
-              <text x="${pad + 2}" y="${height - pad - 5}" fill="#66736f" font-size="10">${min}m</text>
+              <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="var(--line)" stroke-width="1" />
+              <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="var(--line-soft)" stroke-width="1" />
+              <polygon points="${area}" fill="var(--camino-soft)" />
+              <polyline points="${points}" fill="none" stroke="var(--camino)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="${pad}" y="${height - 4}" fill="var(--muted)" font-size="10">起点</text>
+              <text x="${width - pad - 26}" y="${height - 4}" fill="var(--muted)" font-size="10">终点</text>
+              <text x="${pad}" y="${pad - 5}" fill="var(--muted)" font-size="10">${max}m</text>
+              <text x="${pad + 2}" y="${height - pad - 5}" fill="var(--muted)" font-size="10">${min}m</text>
             </svg>
           </div>
         `;
@@ -2521,12 +3095,16 @@
 
       function renderTrekCard(trek) {
         if (!trek) return "";
+        const elevationRange = trek.range.replace(/^海拔\s*/, "");
         return `
           <section class="trek-card" aria-label="徒步强度">
+            <div class="card-heading">
+              <b>徒步强度</b>
+            </div>
             <div class="trek-grid">
               <span class="trek-metric"><span>距离</span> <b>${trek.distance}</b></span>
               <span class="trek-metric"><span>爬升</span> <b>${trek.ascent}</b></span>
-              <span class="trek-metric"><span>${trek.range}</span></span>
+              <span class="trek-metric"><span>海拔</span> <b>${elevationRange}</b></span>
             </div>
             ${renderElevation(trek)}
           </section>
@@ -2556,25 +3134,92 @@
         `;
       }
 
+      function flightSearchUrl(origin, destination, date) {
+        const query = `One way flights from ${origin} to ${destination} on ${date}`;
+        return `https://www.google.com/travel/flights?hl=zh-CN&curr=CNY&q=${encodeURIComponent(query)}`;
+      }
+
+      function flightDateTime(shortDate) {
+        const [month, day] = shortDate.split("/");
+        return `2026-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+      }
+
+      function renderFlightCard(item) {
+        const plan = flightPlans[activeRoute];
+        if (!plan) return "";
+        const isArrivalDay = item.id === currentItems()[0].id;
+        const legs = [plan.outbound, ...commonFlightLegs];
+        return `
+          <section class="flight-card" aria-label="路线航班建议">
+            <button class="flight-toggle" type="button" data-flight-toggle aria-expanded="${String(isArrivalDay)}">
+              <span class="flight-summary">
+                <span class="flight-summary__title">
+                  <small>航班建议 · 2026</small>
+                  <b>${plan.gateway}</b>
+                </span>
+                <span class="flight-route">
+                  <span>${plan.route}</span>
+                  <small data-flight-status>${isArrivalDay ? "收起" : "展开"}</small>
+                </span>
+              </span>
+            </button>
+            <div class="flight-body"${isArrivalDay ? "" : " hidden"}>
+              <p>${plan.intro}</p>
+              <ol class="flight-legs">
+                ${legs.map((leg) => `
+                  <li class="flight-leg">
+                    <time datetime="${flightDateTime(leg.date)}">${leg.date}</time>
+                    <div>
+                      <strong>${leg.route}</strong>
+                      <span>${leg.note}</span>
+                    </div>
+                  </li>
+                `).join("")}
+              </ol>
+              <div class="flight-actions" aria-label="实时航班查询">
+                <a href="${flightSearchUrl(plan.outbound.origin, plan.outbound.destination, "2026-09-25")}" target="_blank" rel="noopener" data-flight-link="arrival">查询抵达航班</a>
+                <a href="${flightSearchUrl("SCQ", "BCN", "2026-10-03")}" target="_blank" rel="noopener" data-flight-link="transfer">查询转场航班</a>
+                <a href="${flightSearchUrl("BCN", "CAN", "2026-10-06")}" target="_blank" rel="noopener" data-flight-link="return">查询返程航班</a>
+              </div>
+              <small class="flight-disclaimer">查询基线：2026-07-12。抵达查询默认 9/25 出发；若希望 9/25 白天已到西班牙，请同时比较 9/24 出发。班期、票价、行李和联程保护会变化，以实时查询及最终出票航司为准；分开出票时默认预留 Madrid 过夜。</small>
+            </div>
+          </section>
+        `;
+      }
+
       function renderDetail() {
         const item = currentItems().find((entry) => entry.id === selectedId) || currentItems()[0];
+        const itemIndex = currentItems().findIndex((entry) => entry.id === item.id);
         const image = currentRoute().images?.[item.id];
         const detail = document.querySelector("#detail");
+        const figure = image
+          ? `<figure class="detail-figure">
+              <img src="${image.url}" alt="${item.title}" decoding="async">
+              ${image.caption ? `<figcaption>${image.caption}</figcaption>` : ""}
+            </figure>`
+          : "";
         detail.innerHTML = `
-          <h2>${item.date} ${item.title}</h2>
+          <header class="detail-header">
+            <div class="detail-eyebrow">
+              <span class="detail-date">${item.date} · 第 ${itemIndex + 1}/${currentItems().length} 天</span>
+              <span class="detail-location">${categoryLabel[item.category]} · ${item.location}</span>
+            </div>
+            <h2>${item.title}</h2>
+            <div class="tag-list" aria-label="当天关键词">
+              ${item.tags.map((tag) => `<span>${tag}</span>`).join("")}
+            </div>
+          </header>
+          <p class="detail-summary">${item.text}</p>
+          ${renderFlightCard(item)}
+          ${figure}
           ${renderTrekCard(item.trek)}
           ${renderStampCard(item)}
-          ${item.stamps?.length ? "" : `<p>${item.text}</p>`}
-          <ul class="notes">
-            ${item.notes.map((note) => `<li>${note}</li>`).join("")}
-          </ul>
-          ${
-            image
-              ? `<figure class="detail-figure">
-                  <img src="${image.url}" alt="${item.title}">
-                </figure>`
-              : ""
-          }
+          <section class="notes-block" aria-labelledby="notesTitle">
+            <h3 class="notes-title" id="notesTitle">行前提示</h3>
+            <ul class="notes">
+              ${item.notes.map((note) => `<li>${note}</li>`).join("")}
+            </ul>
+          </section>
         `;
       }
 
@@ -2583,8 +3228,9 @@
         const stamp = item?.stamps?.[index];
         const marker = stampMarkers[index];
         if (!stamp) return;
-        map.flyTo(stamp.coord, Math.max(map.getZoom(), 13), { duration: 0.65 });
-        window.setTimeout(() => marker?.openTooltip(), 680);
+        const duration = reducedMotionQuery.matches ? 0 : 0.65;
+        map.flyTo(stamp.coord, Math.max(map.getZoom(), 13), { duration });
+        window.setTimeout(() => marker?.openTooltip(), duration ? 680 : 0);
       }
 
       function fitRoute(item) {
@@ -2635,7 +3281,7 @@
 
         map.invalidateSize();
         map.fitBounds(bounds, {
-          animate: true,
+          animate: !reducedMotionQuery.matches,
           maxZoom,
           paddingTopLeft: [24, topPadding],
           paddingBottomRight: [rightPadding, bottomPadding],
@@ -2666,6 +3312,19 @@
       });
 
       document.querySelector("#detail").addEventListener("click", (event) => {
+        const flightToggle = event.target.closest("[data-flight-toggle]");
+        if (flightToggle) {
+          const card = flightToggle.closest(".flight-card");
+          const body = card?.querySelector(".flight-body");
+          const status = card?.querySelector("[data-flight-status]");
+          const expanded = flightToggle.getAttribute("aria-expanded") === "true";
+          flightToggle.setAttribute("aria-expanded", String(!expanded));
+          if (body) body.hidden = expanded;
+          if (status) status.textContent = expanded ? "展开" : "收起";
+          if (card) card.style.height = expanded ? `${flightToggle.offsetHeight + 2}px` : "fit-content";
+          return;
+        }
+
         const button = event.target.closest("[data-stamp-index]");
         if (!button) return;
         focusStamp(Number(button.dataset.stampIndex));
